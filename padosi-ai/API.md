@@ -5,7 +5,7 @@ Backend code: `padosi-ai/backend/` (Node + Fastify + Postgres/PostGIS). Times ar
 Money is in ₹ (`*_inr`), numbers, may carry 2 decimals for commission.
 
 ## Changelog
-- **v1.4** (additive): merchant dashboard: stored revenue forecast `GET /merchant/forecast`, `GET /merchant/forecast/history`,
+- **v1.4** (additive): customer `GET /me/savings` (see 8); merchant dashboard: stored revenue forecast `GET /merchant/forecast`, `GET /merchant/forecast/history`,
   referral earnings detail `GET /merchant/referrals/earnings`, shop settings `GET/PATCH /merchant/settings` (see Merchant).
 - **v1.3** (additive): customer spend views for the voice agent: `GET /me/spend`, `GET /me/payments` (see 6, 7).
 - **v1.2** (additive): **city-wide**, matching search CONTRACT v1.3. Every payment goes to the agent (Mulund/Casserts
@@ -155,6 +155,11 @@ Newest first, `limit` 1–50 (default 5), same `period`/`category`/`merchant` fi
 `{"customer_id":"C900001","period":"all","range":{...},"payments":[{"txn_id":"TL1DEC0E93","ts":"2026-11-29 14:14:11",
 "amount_inr":650,"status":"SUCCESS","merchant_id":"M90004","merchant_name":"Spice Route Kitchen","category":"restaurant",
 "locality":"Mulund West","payment_method":"UPI","source":"organic","pass_id":null}],"note":"..."}`
+
+### 8. `GET /me/savings?period=month` — what Padosi passes saved me
+Same `period`/`as_of` values as `/me/spend`. Estimated value of the perks on passes I redeemed:
+`{"customer_id":"C900001","period":"month","range":{...},"total_saved_inr":25,"passes_used":2,
+"by_shop":[{"merchant_id":"M90001","merchant_name":"Casserts","passes_used":1,"saved_inr":15}],"items":[{"pass_id":"PL8ED701A0","pass_code":"PDS-9CB68B",...,"saved_inr":10}]}`
 
 ---
 ## Merchant (header `X-Merchant-Id`)
