@@ -315,6 +315,7 @@ _Last updated: 2026-11-29 ~18:45 IST (session merchant-revenue-page)_
 - ✅ Nav links Dashboard / Revenue / Settings (`NavLinks` in `Header.tsx`). Phone width 375 px: no horizontal scroll. `next build` passes.
 - Screenshots: `padosi-ai/merchant-web/evidence/revenue-week-desktop.jpg`, `revenue-month-phone.jpg`.
 - ⚠️ merchant-web is its own local git repo (ignored by the main repo, no remote): page committed there as `ff65f7d`; not pushed anywhere. `Header.tsx` is still uncommitted there (the whole `src/components/` is untracked, owned by the dashboard session).
+- ✅ **Public URL (18:40):** https://dashboard-hackathon.nodestack.dpdns.org (Dashboard, /revenue, /settings), live data via `https://api-hackathon.nodestack.dpdns.org`. Production build in `C:/Users/Asus/padosi-dashboard-prod` on 127.0.0.1:3101 (dev :3100 untouched); route added to tunnel `padosi` (`~/.cloudflared/padosi.yml`, backup `padosi.yml.bak-dashboard`). `merchant-web/deploy/watchdog.ps1` (hidden) restarts `next start` and the tunnel if they die; log `C:/Users/Asus/padosi-dashboard-prod-watchdog.log`. It's a snapshot: run `merchant-web/deploy/deploy.ps1` to ship newer dashboard changes. Not on Cloudflare Pages: pages render per request (`?m=`, `?data=`), which Pages can't serve without a static-export rewrite.
 
 ## padosi-dashboard — HTML prototype (`padosi-ai/dashboard/`)
 _Last updated: 2026-11-29 12:30 IST (written by coordinator)_
