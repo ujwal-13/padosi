@@ -1,10 +1,12 @@
-# Padosi backend API — v1.2 (final)
+# Padosi backend API — v1.4
 
 Base URL: `http://localhost:3000` (Android emulator: `http://10.0.2.2:3000`). JSON everywhere, CORS open.
 Backend code: `padosi-ai/backend/` (Node + Fastify + Postgres/PostGIS). Times are **IST local** strings `YYYY-MM-DD HH:MM:SS`.
 Money is in ₹ (`*_inr`), numbers, may carry 2 decimals for commission.
 
 ## Changelog
+- **v1.4** (additive): merchant dashboard: stored revenue forecast `GET /merchant/forecast`, `GET /merchant/forecast/history`,
+  referral earnings detail `GET /merchant/referrals/earnings`, shop settings `GET/PATCH /merchant/settings` (see Merchant).
 - **v1.3** (additive): customer spend views for the voice agent: `GET /me/spend`, `GET /me/payments` (see 6, 7).
 - **v1.2** (additive): **city-wide**, matching search CONTRACT v1.3. Every payment goes to the agent (Mulund/Casserts
   included), and any Mumbai merchant can send or receive (config `ENROLLED_ONLY=false`). The backend falls back to its local
@@ -223,6 +225,113 @@ Every `total_inr` equals the sum of its `transactions[].amount_inr`. `net_inr = 
   `parsed_by`: `llm | heuristic`. If the text can't be understood: `422 {"error":"unclear_rule","clarification":"Which shops should..."}`.
   JSON keys (same as search service): `block_categories`, `allow_categories`, `max_distance_m`, `partner_open_after`, `active_hours`, `blocked_hours`, `accept_hours`.
 - `DELETE /merchant/rules/:rule_id` → `{"ok":true}`
+
+### Revenue forecast (stored) — v1.4
+`GET /merchant/forecast?period=week|month` (default `week`; `refresh=1` forces a new computation).
+A forecast is computed only from this shop's `transactions` (SUCCESS) and paid referral visits (`v_visits`), stored in
+`merchant_revenue_forecasts`, and reused while it is less than 10 minutes old (`cached: true`).
+```json
+{"merchant_id":"M90001","period":"week","range":{"from":"2026-11-23 00:00:00","to":"2026-11-30 00:00:00"},
+ "as_of":"2026-11-29 18:23:01","forecast_id":12,"cached":false,"generated_at":"2026-11-29 18:23:01",
+ "assumptions":{"commission_rate":0.05,"fee_per_paid_visit_inr":5,"note":"ASSUMPTION: ..."},
+ "actual_to_date":{"total_sales_inr":21450,"transactions":63,"referral_sales_inr":8940,"referral_visits":27,
+   "commission_earned_inr":156.0,"commission_paid_inr":447.0,"platform_fees_inr":135,
+   "padosi_net_inr":8514.0,"net_inr":21024.0},
+ "projected_total":{"total_sales_inr":24900,"referral_sales_inr":10300,"referral_visits":31,
+   "commission_earned_inr":180.5,"commission_paid_inr":515.0,"platform_fees_inr":155,
+   "padosi_net_inr":9810.5,"net_inr":24410.5,
+   "method":"Remaining days = average of the same weekday over the previous 4 weeks, scaled by this period's run rate (1.08 = completed days vs their same-weekday average, clamped 0.5-1.5). Actual sales so far + projection for the rest."},
+ "low":{"total_sales_inr":23700,"net_inr":23210.5},
+ "high":{"total_sales_inr":26100,"net_inr":25610.5},
+ "run_rate":1.08,"days_elapsed":6,"days_remaining":1,"history_weeks":4,
+ "daily":[{"date":"2026-11-23","kind":"actual","amount_inr":3120,"actual_inr":3120,"projected_inr":null,"referral_sales_inr":1260},
+          {"date":"2026-11-29","kind":"partial","amount_inr":3500,"actual_inr":2950,"projected_inr":3500,"referral_sales_inr":1100},
+          {"date":"2026-11-30","kind":"projected","amount_inr":3400,"actual_inr":null,"projected_inr":3400,"referral_sales_inr":1400}]}
+```
+- `actual_to_date` covers `range.from` → now. Its referral numbers use exactly the same rules as `/merchant/money` for the
+  same period: `referral_sales_inr` = `sales_from_referrals.total_inr`; `commission_earned_inr`, `commission_paid_inr`,
+  `platform_fees_inr` = the matching `total_inr`; `padosi_net_inr` = `money.net_inr`.
+  `total_sales_inr` = all SUCCESS payments at my shop (organic + referred). `net_inr = total_sales − commission_paid + commission_earned − platform_fees`.
+- `projected_total` = the whole period (actual so far + projection for the rest of today and the remaining days).
+  `commission_paid_inr` = 5% of projected referral sales, `platform_fees_inr` = ₹5 × projected referral visits.
+- `low`/`high`: projection ± 1 standard deviation of the same-weekday history (low never below actual so far).
+- `daily[]`: one row per day of the period. `kind`: `actual` (past day), `partial` (today: `actual_inr` so far,
+  `projected_inr` = expected full day, `amount_inr` = the larger), `projected` (future day). Plot `amount_inr`.
+  `referral_sales_inr` is actual for past days, projected for future days.
+- `400 bad_period` for anything other than `week|month`.
+
+`GET /merchant/forecast/history?period=week&limit=50` — stored snapshots, newest first (so the chart can show how the projection moved):
+```json
+{"merchant_id":"M90001","period":"week","snapshots":[{"forecast_id":12,"generated_at":"2026-11-29 18:23:01",
+  "period_start":"2026-11-23","period_end":"2026-11-30","actual_total_sales_inr":21450,"projected_total_sales_inr":24900,
+  "low_total_sales_inr":23700,"high_total_sales_inr":26100,"projected_net_inr":24410.5,"projected_referral_sales_inr":10300,
+  "projected_commission_earned_inr":180.5,"run_rate":1.08}]}
+```
+Optional `period_start=YYYY-MM-DD` keeps only snapshots for that period. `limit` 1–200 (default 50).
+
+### Referral earnings detail — v1.4
+`GET /merchant/referrals/earnings?period=today|week|month` (default `week`; optional `as_of`). Same data and assumptions as
+`/merchant/money` (5% commission, ₹5 platform fee per paid visit paid by the receiving shop); the totals match it exactly.
+```json
+{"merchant_id":"M90001","period":"week","range":{"from":"...","to":"..."},
+ "assumptions":{"commission_rate":0.05,"fee_per_paid_visit_inr":5,"note":"..."},
+ "totals":{"sent_by_me":{"passes_issued":18,"paid_visits":9,"partner_sales_inr":3120,"commission_earned_inr":156.0},
+           "sent_to_me":{"passes_issued":41,"paid_visits":27,"sales_inr":8940,"commission_paid_inr":447.0,"platform_fees_inr":135},
+           "net_commission_inr":-426.0},
+ "sent_by_me":[{"txn_id":"TC000123","ts":"2026-11-28 20:14:00","pass_id":"PC000045","pass_issued_at":"2026-11-28 19:40:00",
+   "customer_id":"C900012","partner_merchant_id":"M90004","partner_name":"Spice Route Kitchen",
+   "amount_spent_inr":340,"commission_earned_inr":17.0}],
+ "sent_to_me":[{"txn_id":"...","ts":"...","pass_id":"...","pass_issued_at":"...","customer_id":"...",
+   "partner_merchant_id":"M90004","partner_name":"Spice Route Kitchen","amount_inr":340,"commission_paid_inr":17.0,"platform_fee_inr":5}],
+ "by_partner":[{"merchant_id":"M90004","name":"Spice Route Kitchen",
+   "sent_by_me":{"passes_issued":4,"paid_visits":3,"partner_sales_inr":1020,"commission_earned_inr":51.0},
+   "sent_to_me":{"passes_issued":22,"paid_visits":16,"sales_inr":5310,"commission_paid_inr":265.5,"platform_fees_inr":80},
+   "net_commission_inr":-294.5}]}
+```
+- Lists are newest first. Totals: `commission_earned_inr` = `money.commission_earned.total_inr`; `commission_paid_inr` =
+  `money.commission_paid.total_inr`; `platform_fees_inr` = `money.platform_fees.total_inr`; `sent_to_me.sales_inr` =
+  `money.sales_from_referrals.total_inr`. `net_commission_inr = commission_earned − commission_paid − platform_fees`.
+- `passes_issued` = passes issued in the period (as in `/merchant/summary`). `by_partner` sorted by total paid visits.
+
+### Settings — v1.4
+`GET /merchant/settings` →
+```json
+{"merchant_id":"M90001",
+ "profile":{"display_name":"Casserts","phone":null,"address":"...","locality":"Mulund West","category":"dessert","description":null},
+ "hours":[{"dow":0,"closed":false,"open":"11:00","close":"23:00","past_midnight":false},{"dow":6,"closed":true,"open":null,"close":null,"past_midnight":false}],
+ "perk":{"perk_id":"P9001","text":"Free extra scoop","active":true,"is_default":false},
+ "referrals":{"accept_referrals":true,"default_daily_limit":20,"max_walk_min":8},
+ "notifications":{"daily_summary":true,"new_referral_alerts":true},
+ "payout":{"upi_id":null,"settlement_frequency":"weekly","simulated":true,"note":"SIMULATED placeholder - no real payouts"},
+ "categories":["restaurant","quick_bites","cafe","chai","dessert","bakery","bar","beverages"],
+ "updated_at":"2026-11-29 18:40:00"}
+```
+`hours` always has 7 rows, dow 0 = Monday. `close` may be past midnight (e.g. `"01:30"` with `past_midnight:true`).
+`updated_at` is `null` until the first PATCH.
+
+`PATCH /merchant/settings` — send any subset (deep-merged); returns the full settings object as above.
+```json
+{"profile":{"display_name":"Casserts Mulund","phone":"+91 98200 12345","description":"Waffles & sundaes"},
+ "hours":[{"dow":0,"open":"11:00","close":"23:30"},{"dow":1,"closed":true}],
+ "perk":{"text":"Free extra scoop","active":false},
+ "referrals":{"accept_referrals":false,"default_daily_limit":12,"max_walk_min":6},
+ "notifications":{"daily_summary":false},
+ "payout":{"upi_id":"casserts@paytm","settlement_frequency":"daily"}}
+```
+Validation (`400 {"error":"bad_settings","message":"..."}`): `display_name` 2–80 chars; `phone` null or 10–15 digits
+(`+`, spaces, `-` allowed); `category` one of `categories`; `description` null or ≤ 300 chars; `address`/`locality` ≤ 200;
+`hours[]` items need `dow` 0–6 and either `closed:true` or `open`/`close` as `HH:MM` (close earlier than open = past
+midnight); only the days you send change; `perk.text` 3–80 chars; `default_daily_limit` integer 0–100;
+`max_walk_min` integer 1–30; booleans must be booleans; `upi_id` null or `name@handle`;
+`settlement_frequency` `daily|weekly|monthly`. Unknown keys → 400.
+
+Effects (kept consistent everywhere): `display_name`/`address`/`locality`/`category` and `hours` update the merchant
+itself, so `/merchant/me`, `/merchants/:id` and suggestions show them. `perk.text` updates the shop's own perk
+(created if it only had the category default); `active:false` = customers get the category default perk instead.
+`accept_referrals:false` = no new passes are issued to my shop (excluded like a paused partner).
+`default_daily_limit` = the daily cap I apply to partners without their own `daily_limit` (also shown in
+`/merchant/partners`). `max_walk_min`, notifications and payout are stored preferences (payout is a SIMULATED
+placeholder; nothing is paid out).
 
 ---
 ## Misc
