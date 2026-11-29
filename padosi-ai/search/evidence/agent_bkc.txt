@@ -1,0 +1,6 @@
+200 14.3s headline: Something sweet after your meal?
+chips [{'category': 'chai', 'label': 'Chai'}, {'category': 'cafe', 'label': 'Cafe'}, {'category': 'bakery', 'label': 'Bakery'}]
+   M00661 Chai Point chai 660.3 pass_ready False
+   M02625 Cafe Coffee Day cafe 749.0 pass_ready False
+   M00215 Theobroma bakery 716.2 pass_ready False
+meta {"source": "llm_tools", "tool_calls": [{"by": "agent", "args": {"categories": ["chai"], "top_k": 5, "radius_m": 1000}, "n_results": 2, "n_eligible": 2, "ms": 260}, {"by": "agent", "args": {"categories": ["cafe"], "top_k": 5, "radius_m": 1000}, "n_results": 3, "n_eligible": 3, "ms": 256}, {"by": "agent", "args": {"categories": ["bakery"], "top_k": 5, "radius_m": 1000}, "n_results": 2, "n_eligible": 2, "ms": 252}, {"by": "llm", "args": {"query": "dessert kulfi falooda ice cream", "categories": ["dessert", "quick_bites"], "top_k": 5}, "n_results": 0, "n_eligible": 0, "ms": 284}], "candidates_seen": 7, "dropped": [], "filtered": {}, "error": null}

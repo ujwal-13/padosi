@@ -1,0 +1,41 @@
+# Padosi local overrides: our own Postgres/PostGIS and a local Postgres already use 5432/5433,
+# so Dograh's Postgres/Redis are exposed on localhost-only ports (the containers talk over app-network anyway).
+services:
+  minio:
+    container_name: dograh-minio   # an unrelated, stopped 'minio' container already exists on this PC
+  postgres:
+    ports: !override
+      - "127.0.0.1:5442:5432"
+  redis:
+    ports: !override
+      - "127.0.0.1:6389:6379"
+  api:
+    environment:
+      ENABLE_CALL_RECORDING_UPLOAD: "${ENABLE_CALL_RECORDING_UPLOAD:-false}"   # keep no audio
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Dograh -> Padosi agent on the host (:8012 / :8002)
+  # Local TURN relay for the phone: phone --(adb reverse tcp:3478, TURN over TCP)--> coturn --> api (aiortc) on app-network.
+  # Started without the dograh-init renderer; config is on the command line.
+  coturn:
+    profiles: !reset []
+    depends_on: !reset {}
+    image: ghcr.io/coturn/coturn:4.8.0   # Docker Hub CDN fails TLS on this PC; same image from GHCR
+    container_name: dograh-coturn
+    ports: !override
+      - "127.0.0.1:3478:3478/tcp"
+      - "127.0.0.1:3478:3478/udp"
+    volumes: !reset []
+    command: !override
+      - -n
+      - --listening-port=3478
+      - --fingerprint
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET}
+      - --realm=dograh.local
+      - --min-port=49152
+      - --max-port=49200
+      - --no-tls
+      - --no-dtls
+      - --no-cli
+      - --log-file=stdout
+      - --simple-log

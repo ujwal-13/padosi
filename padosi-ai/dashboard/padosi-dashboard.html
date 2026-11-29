@@ -1,0 +1,843 @@
+<title>Padosi Merchant Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Mukta:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone-first single column (purchase counts, then AI suggestion, referrals, money, partners).
+   From 900px: counts beside the suggestion, the two referral directions side by side, partners as a table. */
+:root{
+  --bg:#F1F4F8; --surface:#FFFFFF; --sunk:#E8EDF4; --ink:#0F1B2D; --muted:#4F5D72; --line:#D5DDE8;
+  --brand:#1B47C4; --brand-ink:#FFFFFF; --brand-soft:#E4ECFF;
+  --good:#08704A; --good-soft:#DCF2E7; --good-bar:#17A266; --claim:#CAD4E3;
+  --mari:#8C5300; --mari-soft:#FFF5E0; --mari-line:#EFAE3A; --mari-bar:#E59A16;
+  --wait:#874600; --wait-soft:#FFE7C2;
+  --off:#55606F; --off-soft:#E6E9EE;
+  --demo:#6B4FA8; --demo-soft:#F1ECFA;
+  --shadow:0 1px 2px rgba(15,27,45,.06),0 6px 20px rgba(15,27,45,.06);
+  --scrim:rgba(10,18,32,.45);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Mukta","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1320; --surface:#151F31; --sunk:#1C2840; --ink:#E9EEF6; --muted:#A3B0C4; --line:#2A3752;
+  --brand:#86A7FF; --brand-ink:#0C1320; --brand-soft:#1E2C4F;
+  --good:#5BD49B; --good-soft:#123527; --good-bar:#34B57A; --claim:#33415E;
+  --mari:#F6C66A; --mari-soft:#2A2213; --mari-line:#8F6A22; --mari-bar:#D9952A;
+  --wait:#FFC981; --wait-soft:#3A2A12;
+  --off:#B2BCCB; --off-soft:#263044;
+  --demo:#C7B2F2; --demo-soft:#251E39;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  --scrim:rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1320; --surface:#151F31; --sunk:#1C2840; --ink:#E9EEF6; --muted:#A3B0C4; --line:#2A3752;
+  --brand:#86A7FF; --brand-ink:#0C1320; --brand-soft:#1E2C4F;
+  --good:#5BD49B; --good-soft:#123527; --good-bar:#34B57A; --claim:#33415E;
+  --mari:#F6C66A; --mari-soft:#2A2213; --mari-line:#8F6A22; --mari-bar:#D9952A;
+  --wait:#FFC981; --wait-soft:#3A2A12;
+  --off:#B2BCCB; --off-soft:#263044;
+  --demo:#C7B2F2; --demo-soft:#251E39;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  --scrim:rgba(0,0,0,.6); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:8px}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums;font-weight:700}
+.tab{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1200px;margin:0 auto}
+
+/* Header */
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.hdr .inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:1.2rem;flex:none}
+.shop{min-width:0}
+.shop b{display:block;font-family:var(--f-display);font-size:1.1rem;line-height:1.15}
+.shop span{font-size:.85rem;color:var(--muted)}
+.sample{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--mari-soft);color:var(--mari);border:1px solid var(--mari-line);font-size:.8rem;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.sample::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mari-bar)}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:4px;gap:4px;width:100%}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:44px;padding:0 10px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.rangeline{font-size:.85rem;color:var(--muted);width:100%}
+@media (min-width:900px){
+  .seg{width:auto;flex:none}
+  .seg button{min-width:110px}
+  .rangeline{width:auto;order:5}
+}
+
+/* Demo strip */
+.demo{background:var(--demo-soft);border-bottom:1px dashed var(--demo)}
+.demo .inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-block:8px}
+.demo-tag{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--demo)}
+.dbtn{border:1px solid var(--demo);background:var(--surface);color:var(--demo);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;font-size:.92rem}
+.dbtn[aria-pressed="true"]{background:var(--demo);color:var(--surface)}
+.dbtn:disabled{opacity:.45;cursor:not-allowed}
+
+main{padding-block:16px 48px}
+main .inner{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* Headline counts */
+.top{display:grid;gap:16px;min-width:0}
+.heads{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.head{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;min-height:44px;min-width:0}
+.head .big{font-size:clamp(2.4rem,11vw,3.4rem);line-height:1;color:var(--good)}
+.head .lbl{font-family:var(--f-display);font-weight:700;font-size:1.02rem;line-height:1.2}
+.head .sub{font-size:.88rem;color:var(--muted);line-height:1.3}
+.head:hover{border-color:var(--brand)}
+@media (min-width:900px){
+  .top{grid-template-columns:5fr 7fr;align-items:start}
+  .heads{grid-template-columns:1fr;gap:16px}
+  .head{padding:20px}
+}
+
+/* AI recommendation */
+.rec{border:2px solid var(--mari-line);background:var(--surface);padding:0;overflow:hidden}
+.rec-top{background:var(--mari-soft);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rec-top .eyebrow{color:var(--mari)}
+.rec-body{padding:16px;display:grid;gap:14px}
+.rec-part{display:grid;gap:4px}
+.rec-part .k{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.term{background:var(--sunk);border-radius:10px;padding:8px 10px;min-width:0}
+.term .t{font-size:.78rem;color:var(--muted)}
+.term .v{font-weight:600;line-height:1.25}
+.term s{color:var(--muted);font-weight:400}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;font-size:1rem;background:var(--brand);color:var(--brand-ink)}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
+.btn.demo-b{background:var(--demo);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.full{width:100%}
+.linkbtn{border:0;background:none;color:var(--brand);font-weight:600;padding:8px 0;min-height:44px;text-align:left}
+
+/* Busy chart */
+.busy{display:grid;gap:6px}
+.busy-row{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:end}
+.busy-row .who{font-size:.82rem;font-weight:600;line-height:1.15;align-self:center}
+.bars{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;height:44px;align-items:end;position:relative}
+.bars i{display:block;background:var(--claim);border-radius:3px 3px 0 0;min-height:3px}
+.bars i.hl{background:var(--mari-bar)}
+.bars.me i.hl{background:var(--brand)}
+.hours{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;font-size:.72rem;color:var(--muted)}
+.hours span{text-align:center;white-space:nowrap}
+
+/* Status pills */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;white-space:nowrap;line-height:1.6}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.wait{background:var(--wait-soft);color:var(--wait)}
+.pill.off{background:var(--off-soft);color:var(--off)}
+.pill.new{background:var(--brand-soft);color:var(--brand)}
+
+/* Referral sections */
+.refs{display:grid;gap:16px;min-width:0}
+@media (min-width:900px){.refs{grid-template-columns:1fr 1fr;align-items:start}}
+.ref-head{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ref-sum{font-size:1.02rem}
+.ref-sum b{font-family:var(--f-display)}
+.lines{list-style:none;margin:0;padding:0;display:grid}
+.line{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line button{all:unset;cursor:pointer;display:grid;gap:6px;border-radius:8px}
+.line button:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.line .sent{font-size:1rem}
+.line .sent b{font-weight:700}
+.line .bought{color:var(--good);font-weight:700}
+.line .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.85rem;color:var(--muted)}
+.meter{height:10px;border-radius:999px;background:var(--claim);overflow:hidden;display:flex}
+.meter i{display:block;background:var(--good-bar);height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:12px;height:8px;border-radius:3px;background:var(--claim)}
+.legend .g::before{background:var(--good-bar)}
+.note{font-size:.88rem;color:var(--muted);background:var(--sunk);border-radius:10px;padding:10px 12px}
+.none{font-size:.9rem;color:var(--muted);padding:10px 0 0}
+
+/* Money */
+.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:900px){.money-grid{grid-template-columns:repeat(4,1fr);gap:14px}}
+.mtile{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px;min-width:0}
+.mtile:hover{border-color:var(--brand)}
+.mtile .t{font-weight:600;font-size:.95rem;line-height:1.25}
+.mtile .v{font-size:clamp(1.35rem,6vw,1.75rem);line-height:1.1}
+.mtile .s{font-size:.82rem;color:var(--muted);line-height:1.3}
+.mtile .go{font-size:.85rem;color:var(--brand);font-weight:600;margin-top:auto;padding-top:4px}
+.mtile.in .v{color:var(--good)}
+.assume{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.atag{font-size:.75rem;font-weight:700;border:1px dashed var(--mari-line);color:var(--mari);border-radius:6px;padding:1px 7px;white-space:nowrap}
+
+/* Partners table (desktop) and cards (mobile) */
+.ptable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ptable th{font-size:.8rem;font-weight:700;color:var(--muted);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.ptable td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ptable td.r,.ptable th.r{text-align:right}
+.ptable tbody tr{cursor:pointer}
+.ptable tbody tr:hover{background:var(--sunk)}
+.pname{font-weight:700;font-family:var(--f-display)}
+.pkind{font-size:.85rem;color:var(--muted)}
+.tw{overflow-x:auto}
+.pcards{display:grid;gap:10px}
+.pcard{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pcard>button{width:100%;border:0;background:var(--surface);text-align:left;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;min-height:56px}
+.pcard .chev{transition:transform .2s;color:var(--muted);font-size:1.2rem;grid-row:span 2}
+.pcard[data-open="true"] .chev{transform:rotate(180deg)}
+.pcard .quick{font-size:.9rem;color:var(--muted)}
+.pcard .quick b{color:var(--ink)}
+.pbody{padding:0 14px 14px;display:grid;gap:10px;background:var(--surface)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.95rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.desk{display:none}
+@media (min-width:900px){.desk{display:block}.mob{display:none}}
+
+/* Rules */
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{background:var(--sunk);border-radius:10px;padding:10px 12px}
+.rules .read{font-size:.85rem;color:var(--muted)}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.addrow input{flex:1 1 220px;min-width:0;min-height:48px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:40px;font-size:.9rem}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40}
+.sheet{position:fixed;z-index:41;background:var(--surface);display:flex;flex-direction:column;left:0;right:0;bottom:0;max-height:92vh;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+.sheet-h{display:flex;align-items:flex-start;gap:12px;padding:16px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.sheet-h .ttl{flex:1;min-width:0;display:grid;gap:2px}
+.x{border:1px solid var(--line);background:var(--surface);border-radius:12px;width:44px;height:44px;font-size:1.4rem;line-height:1;flex:none}
+.sheet-b{overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px;align-content:start}
+@media (min-width:900px){
+  .sheet{left:auto;top:0;bottom:0;width:min(620px,100vw);max-height:none;border-radius:20px 0 0 20px;padding-top:env(safe-area-inset-top,0px)}
+}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.total .v{font-size:2.2rem;line-height:1}
+
+/* Transactions list */
+.tx{display:grid}
+.txr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"who amt" "meta fee";gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.txr .who{grid-area:who;font-weight:600;min-width:0}
+.txr .meta{grid-area:meta;font-size:.85rem;color:var(--muted);min-width:0}
+.txr.head .when{grid-area:when}.txr.head .code{grid-area:code}
+.txr .code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.82rem}
+.txr .amt{grid-area:amt;text-align:right}
+.txr .fee{grid-area:fee;text-align:right;font-size:.88rem;color:var(--muted)}
+.txr .hl{font-weight:700;color:var(--ink)}
+.txr.head{display:none}
+.txr.foot{border-bottom:0;border-top:2px solid var(--ink);font-weight:700}
+.txr.foot .when,.txr.foot .fee{color:var(--ink)}
+.txr .lab{display:inline}
+@media (min-width:560px){
+  .txr{grid-template-columns:1.25fr 1.1fr .95fr .8fr .95fr;grid-template-areas:"when who code amt fee";align-items:center}
+  .txr .meta{display:contents}
+  .txr .meta .when{grid-area:when;font-size:.92rem;color:var(--ink)}
+  .txr .meta .code{grid-area:code}
+  .txr .dot{display:none}
+  .txr .fee{font-size:.95rem;color:var(--ink)}
+  .txr.head{display:grid;font-size:.8rem;font-weight:700;color:var(--muted);padding-top:0}
+  .txr.head .when,.txr.head .fee{color:var(--muted);font-size:.8rem}
+  .txr .lab{display:none}
+}
+
+/* Forms in sheets */
+.field{display:grid;gap:6px}
+.field label,.field .label{font-weight:700}
+.field .help{font-size:.85rem;color:var(--muted)}
+.field input[type=text],.field select,.field textarea{min-height:48px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:1.4rem;font-weight:700}
+.stepper output{min-width:72px;text-align:center;font-family:var(--f-display);font-weight:700;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.was{font-size:.85rem;color:var(--muted)}
+.who-agrees{border-radius:12px;padding:12px;font-weight:600}
+.who-agrees.both{background:var(--wait-soft);color:var(--wait)}
+.who-agrees.me{background:var(--good-soft);color:var(--good)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;background:var(--surface);text-align:left;min-height:64px}
+.switch .knob{width:52px;height:30px;border-radius:999px;background:var(--good-bar);position:relative;flex:none;transition:background .2s}
+.switch .knob::after{content:"";position:absolute;top:3px;left:25px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.switch[aria-checked="false"] .knob{background:var(--claim)}
+.switch[aria-checked="false"] .knob::after{left:3px}
+
+/* First use */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:12px;counter-increment:s}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-family:var(--f-display);font-weight:800}
+.nb{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.nb:last-child{border-bottom:0}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:18px;display:grid;gap:6px;text-align:center;justify-items:center}
+.empty .big{font-size:2.4rem;line-height:1;color:var(--muted)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--surface);padding:12px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
+.foot{font-size:.85rem;color:var(--muted);text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app"></div>
+<div id="layer"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const NF = new Intl.NumberFormat('en-IN');
+const rs = n => '₹' + NF.format(Math.round(n));
+const n = x => NF.format(x);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function hourLabel(h){const hh=Math.floor(h),mm=Math.round((h-hh)*60);const ap=hh>=12&&hh<24?'PM':'AM';let x=hh%12;if(x===0)x=12;return x+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap}
+function tLabel(d){let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
+function dLabel(d){return DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]}
+const winText = w => w.map(([a,b])=>hourLabel(a)+' – '+hourLabel(b)).join(', ');
+
+/* ---------- the demo clock ---------- */
+const NOW = new Date(2026,10,29,19,30);           // Sun 29 Nov 2026, 7:30 PM
+const LIVE = new Date(2026,10,9);                  // Casserts joined Padosi on Mon 9 Nov
+const RANGES = {
+  today:{label:'Today', start:new Date(2026,10,29), text:'Sun 29 Nov, up to 7:30 PM'},
+  week:{label:'This week', start:new Date(2026,10,23), text:'Mon 23 – Sun 29 Nov'},
+  month:{label:'This month', start:new Date(2026,10,1), text:'1 – 29 Nov (Padosi live since 9 Nov)'}
+};
+const FEE = 5;            // Padosi fee per paid visit you receive (sample rate)
+const BASE_RATE = 5;      // commission % of the bill (assumption)
+
+/* ---------- partners ---------- */
+const PARTNERS0 = [
+ {id:'lunchbox', name:'Lunch Box', kind:'Thalis & tiffin', dist:120, walk:2, open:'11:30 AM – 4:00 PM, 7:00 – 11:00 PM',
+  win:[[13,16],[21,22.5]], limit:8, rate:BASE_RATE, theirPerk:'Free chaas with any thali', yourPerk:'Priority pickup on takeaway orders'},
+ {id:'tandoor', name:'Tandoor Junction', kind:'North Indian dinner', dist:260, walk:4, open:'6:30 PM – 11:30 PM',
+  win:[[21,23]], limit:6, rate:BASE_RATE, theirPerk:'Priority table when they are full', yourPerk:'Free extra topping on any sundae'},
+ {id:'chai', name:'Ganesh Chai Corner', kind:'Chai & snacks stall', dist:80, walk:1, open:'7:00 AM – 11:00 PM',
+  win:[[18,22]], limit:10, rate:BASE_RATE, theirPerk:'Skip-the-queue counter', yourPerk:'Free extra topping on any sundae'},
+ {id:'bakery', name:'Fresh Oven Bakery', kind:'Bakery & cakes', dist:210, walk:3, open:'8:00 AM – 9:30 PM',
+  win:[[11,20]], limit:5, rate:BASE_RATE, theirPerk:'Free message & candles on any cake', yourPerk:'Free extra topping on any sundae'},
+ {id:'pharmacy', name:'Shree Sai Medical', kind:'Pharmacy', dist:150, walk:2, open:'8:00 AM – 11:00 PM',
+  win:[[10,21]], limit:4, rate:BASE_RATE, theirPerk:'Free home delivery within 1 km', yourPerk:'Priority pickup on takeaway orders'}
+];
+const ME = {name:'Casserts', kind:'Dessert café', area:'Mulund West, Mumbai', open:'12:00 PM – 11:30 PM'};
+
+/* ---------- seeded sample ledger: every number on the page is computed from this list ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = rng(20261129);
+function poisson(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>L);return k-1}
+// dir 'in' = their customer comes to Casserts; 'out' = Casserts customer goes to them
+const FLOWS = [
+ {p:'lunchbox',dir:'in', lam:2.3,win:[[13,16],[21,22.5]],bill:[180,620],pr:.40},
+ {p:'tandoor', dir:'in', lam:1.6,win:[[21,23]],bill:[220,780],pr:.50},
+ {p:'chai',    dir:'in', lam:1.1,win:[[18,22]],bill:[160,480],pr:.40},
+ {p:'bakery',  dir:'in', lam:.55,win:[[11,20]],bill:[180,520],pr:.38},
+ {p:'pharmacy',dir:'in', lam:.4, win:[[12,21]],bill:[160,450],pr:.35},
+ {p:'chai',    dir:'out',lam:1.9,win:[[17,23]],bill:[30,120],pr:.50},
+ {p:'lunchbox',dir:'out',lam:.5, win:[[12,15]],bill:[150,340],pr:.45},
+ {p:'bakery',  dir:'out',lam:1.3,win:[[12,21]],bill:[120,560],pr:.48},
+ {p:'pharmacy',dir:'out',lam:.7, win:[[12,22]],bill:[90,900],pr:.55},
+ {p:'tandoor', dir:'out',lam:.9, win:[[19,21]],bill:[450,1400],pr:.45}
+];
+const HEX='0123456789ABCDEF';
+function code(){let s='PDS-';for(let i=0;i<6;i++)s+=HEX[Math.floor(R()*16)];return s}
+function buildLedger(){
+  const out=[], limits={}; PARTNERS0.forEach(p=>limits[p.id]=p.limit);
+  for(let day=9; day<=29; day++){
+    const date=new Date(2026,10,day), wk=date.getDay()===0||date.getDay()===6;
+    for(const f of FLOWS){
+      let k=poisson(f.lam*(wk?1.3:1));
+      if(f.dir==='in') k=Math.min(k,limits[f.p]);
+      for(let i=0;i<k;i++){
+        const tot=f.win.reduce((a,[s,e])=>a+(e-s),0); let x=R()*tot, h=f.win[0][0];
+        for(const [s,e] of f.win){ if(x<e-s){h=s+x;break} x-=e-s }
+        const issued=new Date(2026,10,day,0,Math.floor(h*60), Math.floor(R()*60));
+        const willBuy=R()<f.pr, delay=6+Math.floor(R()*48);
+        const bill=Math.round((f.bill[0]+(f.bill[1]-f.bill[0])*Math.pow(R(),1.6))/10)*10;
+        const c=code();
+        if(issued>NOW) continue;
+        let bought=new Date(issued.getTime()+delay*60000);
+        if(bought.getDate()!==day) bought=new Date(2026,10,day,23,55);
+        let status;
+        if(willBuy && bought<=NOW) status='bought';
+        else if(issued.getTime()+3*3600e3>NOW) status='open';     // pass still valid, not used yet
+        else status='expired';
+        const t={id:c,code:c,p:f.p,dir:f.dir,issued,status};
+        if(status==='bought'){
+          t.at=bought; t.bill=bill; t.rate=BASE_RATE;
+          t.comm=Math.round(bill*t.rate/100);                 // whole rupees per purchase
+          t.fee=f.dir==='in'?FEE:0;
+        }
+        out.push(t);
+      }
+    }
+  }
+  return out.sort((a,b)=>a.issued-b.issued);
+}
+const LEDGER = buildLedger();
+
+/* ---------- state ---------- */
+const REC0 = {from:15,to:22,limit:20,rate:7,perk:'Free brownie bite with any sundae'};
+function fresh(){
+  return {
+    range:'week', firstUse:false,
+    partners:PARTNERS0.map(p=>({...p,win:p.win.map(w=>w.slice()),paused:false,newTerms:false})),
+    rec:{status:'new', draft:{...REC0}, sent:null},
+    rules:[
+      {text:"Don't send my customers to other dessert or ice-cream shops", read:'Never suggests dessert or ice-cream shops'},
+      {text:'Raat 10 baje ke baad sirf 300 metre ke andar bhejo', read:'After 10 PM, only suggests shops within 300 m'}
+    ],
+    open:new Set(), sheet:null,
+    fu:{invited:new Set(), rules:[], perk:''}
+  };
+}
+let S = fresh();
+const P = id => S.partners.find(p=>p.id===id);
+
+/* ---------- numbers ---------- */
+function inRange(t){return t.issued>=RANGES[S.range].start && t.issued<=NOW}
+function stats(){
+  const per={}; S.partners.forEach(p=>per[p.id]={inClaim:0,inBought:0,inOpen:0,outClaim:0,outBought:0,outOpen:0,sales:0,paid:0,earned:0,fees:0,outSales:0});
+  const tot={inClaim:0,inBought:0,inOpen:0,outClaim:0,outBought:0,outOpen:0,sales:0,paid:0,earned:0,fees:0};
+  for(const t of LEDGER){ if(!inRange(t)) continue; const s=per[t.p];
+    if(t.dir==='in'){ s.inClaim++; tot.inClaim++;
+      if(t.status==='open'){s.inOpen++;tot.inOpen++}
+      if(t.status==='bought'){s.inBought++;tot.inBought++;s.sales+=t.bill;tot.sales+=t.bill;s.paid+=t.comm;tot.paid+=t.comm;s.fees+=t.fee;tot.fees+=t.fee}
+    } else { s.outClaim++; tot.outClaim++;
+      if(t.status==='open'){s.outOpen++;tot.outOpen++}
+      if(t.status==='bought'){s.outBought++;tot.outBought++;s.earned+=t.comm;tot.earned+=t.comm;s.outSales+=t.bill}
+    }
+  }
+  return {per,tot};
+}
+const plural=(k,one,many)=>k===1?one:many;
+const ph = k => n(k)+' '+plural(k,'pass holder','pass holders');
+
+/* ---------- status ---------- */
+function status(p){
+  if(p.paused) return {k:'off',t:'Paused'};
+  if(p.id==='chai' && S.rec.status==='awaiting') return {k:'wait',t:'Awaiting partner approval'};
+  if(p.newTerms) return {k:'new',t:'Active · new terms'};
+  return {k:'ok',t:'Active'};
+}
+const pill = p => {const s=status(p);return `<span class="pill ${s.k}">${s.t}</span>`};
+
+/* ---------- views ---------- */
+function header(){
+  const r=RANGES[S.range];
+  return `<header class="hdr gutter"><div class="inner">
+    <div class="brand"><div class="logo" aria-hidden="true">P</div>
+      <div class="shop"><b>${ME.name}</b><span>${ME.kind} · ${ME.area}</span></div></div>
+    <span class="sample" title="All shops, passes and amounts on this page are made up for the demo">Sample data</span>
+    ${S.firstUse?'':`<div class="seg" role="group" aria-label="Date range">
+      ${Object.keys(RANGES).map(k=>`<button type="button" data-a="range" data-v="${k}" aria-pressed="${S.range===k}">${RANGES[k].label}</button>`).join('')}
+    </div><p class="rangeline">Showing ${r.text}</p>`}
+  </div></header>`;
+}
+function demoBar(){
+  const aw=S.rec.status==='awaiting';
+  return `<div class="demo gutter"><div class="inner">
+    <span class="demo-tag">Demo controls</span>
+    <button type="button" class="dbtn" data-a="first" aria-pressed="${S.firstUse}">${S.firstUse?'Back to the running shop':'Show a shop that just joined'}</button>
+    ${S.firstUse?'':`<button type="button" class="dbtn" data-a="approve" ${aw?'':'disabled'} title="${aw?'Pretend Ganesh Chai Corner tapped Approve':'Send the suggested change for approval first'}">Partner approves</button>`}
+    <button type="button" class="dbtn" data-a="reset">Reset demo</button>
+  </div></div>`;
+}
+
+function heads(st){
+  const t=st.tot;
+  const openIn=t.inOpen?` ${n(t.inOpen)} still holding a valid pass.`:'';
+  const openOut=t.outOpen?` ${n(t.outOpen)} still holding a valid pass.`:'';
+  return `<div class="heads">
+    <button type="button" class="head" data-a="jump" data-v="sec-in">
+      <span class="lbl">Bought from you</span>
+      <span class="big num">${n(t.inBought)}</span>
+      <span class="sub">customers sent by neighbours paid at ${ME.name}. ${n(t.inClaim)} had claimed a pass.${openIn}</span>
+    </button>
+    <button type="button" class="head" data-a="jump" data-v="sec-out">
+      <span class="lbl">Bought from neighbours</span>
+      <span class="big num">${n(t.outBought)}</span>
+      <span class="sub">of your customers paid at a partner shop. ${n(t.outClaim)} had claimed a pass.${openOut}</span>
+    </button>
+  </div>`;
+}
+
+const BUSY = {hours:[12,13,14,15,16,17,18,19,20,21,22],
+  me:[45,60,55,22,18,35,62,85,100,92,70], chai:[55,50,62,100,96,70,80,75,60,45,30]};
+function busyChart(){
+  const hl=h=>h===15||h===16;
+  const bars=arr=>arr.map((v,i)=>`<i class="${hl(BUSY.hours[i])?'hl':''}" style="height:${v}%"></i>`).join('');
+  return `<div class="busy" role="img" aria-label="Weekday busyness by hour. From 3 to 5 PM Ganesh Chai Corner is at 96 to 100 percent of its peak while Casserts is at 18 to 22 percent of its peak.">
+    <div class="busy-row"><span class="who">Ganesh Chai Corner</span><div class="bars">${bars(BUSY.chai)}</div></div>
+    <div class="busy-row"><span class="who">Your café</span><div class="bars me">${bars(BUSY.me)}</div></div>
+    <div class="busy-row"><span></span><div class="hours">${BUSY.hours.map(h=>`<span>${h%2===0?hourLabel(h).replace(' PM','p').replace(' AM','a'):''}</span>`).join('')}</div></div>
+    <p class="small muted">How busy each shop is on an average weekday, compared with its own busiest hour. Highlighted: 3–5 PM.</p>
+  </div>`;
+}
+function chaiMonth(){
+  let c=0,b=0,aft=0;
+  for(const t of LEDGER){ if(t.p!=='chai'||t.dir!=='in') continue; c++; if(t.status==='bought')b++; const h=t.issued.getHours(); if(h>=15&&h<17)aft++; }
+  return {c,b,aft};
+}
+function termsGrid(d,cur){
+  const row=(t,nv,ov)=>`<div class="term"><div class="t">${t}</div><div class="v">${nv}${ov!==undefined&&ov!==nv?` <s>${ov}</s>`:''}</div></div>`;
+  return `<div class="terms">
+    ${row('Hours they can send you customers',hourLabel(d.from)+' – '+hourLabel(d.to),cur?winText(cur.win):undefined)}
+    ${row('Daily limit',n(d.limit)+' pass holders',cur?n(cur.limit)+' pass holders':undefined)}
+    ${row('Commission you pay them',d.rate+'% of the bill',cur?cur.rate+'% of the bill':undefined)}
+    ${row('Perk for their customers',esc(d.perk),cur?esc(cur.yourPerk):undefined)}
+  </div>`;
+}
+function recCard(){
+  const chai=P('chai'), r=S.rec, m=chaiMonth();
+  const top=(label,pillHtml)=>`<div class="rec-top"><span class="eyebrow">Padosi suggestion</span>${pillHtml||''}<span class="small muted" style="margin-left:auto">${label}</span></div>`;
+  if(r.status==='awaiting') return `<section class="card rec" aria-labelledby="rec-h">${top('Sent today, 7:30 PM','<span class="pill wait">Awaiting partner approval</span>')}
+    <div class="rec-body">
+      <h2 id="rec-h">Waiting for Ganesh Chai Corner to approve</h2>
+      <p>This change affects both shops, so it starts only after they say yes on their Padosi app. Nothing changes until then.</p>
+      ${termsGrid(r.sent,chai)}
+      <div class="actions"><button type="button" class="btn demo-b" data-a="approve">Demo: Ganesh Chai Corner approves</button>
+      <button type="button" class="btn ghost" data-a="withdraw">Withdraw request</button></div>
+    </div></section>`;
+  if(r.status==='approved') return `<section class="card rec" aria-labelledby="rec-h">${top('Approved',`<span class="pill new">Active · new terms</span>`)}
+    <div class="rec-body">
+      <h2 id="rec-h">Ganesh Chai Corner said yes</h2>
+      <p>New terms start tomorrow, Mon 30 Nov. Their afternoon chai customers will see your café as a next stop from 3 PM.</p>
+      ${termsGrid(r.sent)}
+      <p class="small muted">Past numbers on this page keep the old 5% rate. We'll show how the 3–5 PM slot does in next week's report.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-a="partner" data-v="chai">See partnership</button></div>
+    </div></section>`;
+  if(r.status==='live') return `<section class="card rec" aria-labelledby="rec-h">${top('Live now',`<span class="pill ok">Active</span>`)}
+    <div class="rec-body"><h2 id="rec-h">Your new perk is live</h2>
+      <p>Only your shop was affected, so no approval was needed. Chai Corner customers now get: <b>${esc(chai.yourPerk)}</b>.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-a="partner" data-v="chai">See partnership</button></div>
+    </div></section>`;
+  if(r.status==='dismissed') return `<section class="card rec" aria-labelledby="rec-h">${top('')}
+    <div class="rec-body"><h2 id="rec-h">No new suggestions</h2><p class="muted">We'll look at your sales again next Monday.</p>
+    <div class="actions"><button type="button" class="linkbtn" data-a="undismiss">Show the last suggestion again</button></div></div></section>`;
+  return `<section class="card rec" aria-labelledby="rec-h">${top('Based on the last 3 weeks')}
+    <div class="rec-body">
+      <h2 id="rec-h">Fill your quiet 3–5 PM with Ganesh Chai Corner's crowd</h2>
+      <div class="rec-part"><span class="k">What we saw</span>
+        <p>On weekdays from 3 to 5 PM, Ganesh Chai Corner (80 m away) has its busiest hours while your café is at its quietest. Your partnership only lets them send people from 6 PM, so ${m.aft===0?'none':n(m.aft)} of that afternoon crowd ${m.aft===1?'was':'were'} offered your shop. Their evening customers like you: this month ${n(m.b)} of ${ph(m.c)} they sent bought from you.</p>
+      </div>
+      ${busyChart()}
+      <div class="rec-part"><span class="k">What we suggest</span>
+        <p>Let them send customers from 3 PM, offer a free brownie bite with any sundae, raise their daily limit from 10 to 20, and pay them 7% instead of 5% on these sales.</p>
+      </div>
+      <div class="actions"><button type="button" class="btn" data-a="review">Review change</button>
+      <button type="button" class="btn ghost" data-a="dismiss">Not now</button></div>
+    </div></section>`;
+}
+
+function refSection(dir,st){
+  const t=st.tot, isIn=dir==='in';
+  const claim=isIn?t.inClaim:t.outClaim, bought=isIn?t.inBought:t.outBought;
+  const rows=S.partners.map(p=>({p,s:st.per[p.id]})).map(({p,s})=>({p,c:isIn?s.inClaim:s.outClaim,b:isIn?s.inBought:s.outBought,o:isIn?s.inOpen:s.outOpen}));
+  const act=rows.filter(r=>r.c>0).sort((a,b)=>b.b-a.b||b.c-a.c), zero=rows.filter(r=>r.c===0);
+  const sentence=r=>isIn
+    ? `<span class="sent"><b>${esc(r.p.name)}</b> sent you ${ph(r.c)}. <span class="bought">${n(r.b)} bought from you.</span></span>`
+    : `<span class="sent">You sent <b>${esc(r.p.name)}</b> ${ph(r.c)}. <span class="bought">${n(r.b)} bought there.</span></span>`;
+  const lines=act.map(r=>{const s=status(r.p);return `<li class="line"><button type="button" data-a="partner" data-v="${r.p.id}" aria-label="${esc(r.p.name)}: open partner details">
+      ${sentence(r)}
+      <span class="meter" aria-hidden="true"><i style="width:${r.c?(r.b/r.c*100):0}%"></i></span>
+      <span class="meta">${r.o?`<span>${n(r.o)} ${plural(r.o,'pass','passes')} not used yet</span>`:''}${r.c-r.b-r.o>0?`<span>${n(r.c-r.b-r.o)} ${plural(r.c-r.b-r.o,'pass','passes')} expired unused</span>`:''}${s.k!=='ok'?`<span class="pill ${s.k}">${s.t}</span>`:''}</span>
+    </button></li>`}).join('');
+  const title=isIn?'Customers sent to my shop':'Customers I sent to neighbours';
+  const sum=isIn
+    ? `${act.length} ${plural(act.length,'neighbour','neighbours')} sent you <b>${ph(claim)}</b>. <b class="bought" style="color:var(--good)">${n(bought)} bought from you.</b>`
+    : `You sent <b>${ph(claim)}</b> to ${act.length} ${plural(act.length,'neighbour','neighbours')}. <b style="color:var(--good)">${n(bought)} bought there.</b>`;
+  return `<section class="card" id="sec-${dir}" aria-labelledby="h-${dir}">
+    <div class="ref-head"><span class="eyebrow">${isIn?'Coming to you':'Going from you'}</span><h2 id="h-${dir}">${title}</h2>
+      <p class="ref-sum">${claim?sum:'No pass holders in this period.'}</p>
+      <div class="legend"><span>Claimed a pass</span><span class="g">Bought</span></div></div>
+    ${act.length?`<ul class="lines">${lines}</ul>`:''}
+    ${zero.length?`<p class="none">No pass holders ${isIn?'from':'to'} ${zero.map(r=>esc(r.p.name)).join(', ')} ${RANGES[S.range].label.toLowerCase()}.</p>`:''}
+    <p class="note">${isIn?'A pass on its own is not a visit. We count a visit only when the customer pays at your shop.':'A pass on its own is not a visit. It counts only when your customer pays at the neighbour\'s shop.'}</p>
+  </section>`;
+}
+
+function money(st){
+  const t=st.tot, L=RANGES[S.range].label.toLowerCase();
+  const tile=(kind,title,val,sub,cls)=>`<button type="button" class="mtile ${cls||''}" data-a="txns" data-v="${kind}"><span class="t">${title}</span><span class="v num">${rs(val)}</span><span class="s">${sub}</span><span class="go">See ${kind==='earned'?n(t.outBought):n(t.inBought)} purchases →</span></button>`;
+  return `<section class="card" aria-labelledby="h-money" style="display:grid;gap:14px">
+    <div style="display:grid;gap:6px"><span class="eyebrow">Money, ${L}</span><h2 id="h-money">Where the money came from and went</h2>
+    <p class="small muted">Tap any amount to see every purchase behind it.</p></div>
+    <div class="money-grid">
+      ${tile('sales','Sales from referrals',t.sales,`Bills paid at ${ME.name} by ${n(t.inBought)} referred customers`,'in')}
+      ${tile('paid','Commission you paid partners',t.paid,'Your share to the neighbours who sent them')}
+      ${tile('earned','Commission you earned',t.earned,`From neighbours, on ${n(t.outBought)} customers you sent`,'in')}
+      ${tile('fees','Padosi fees',t.fees,`${rs(FEE)} for each of ${n(t.inBought)} paid visits you received`)}
+    </div>
+    <div class="assume small"><span class="atag">Assumption</span><span>Commission is ${BASE_RATE}% of the bill for every partnership in this sample. Padosi fee is ${rs(FEE)} per paid visit you receive; the real amount is not set yet.</span></div>
+    <p class="note"><b>Sales from referrals</b> are bills paid by customers who came with a pass. Some of them might have come anyway. To know how much of this is truly extra sales, Padosi needs a pilot that compares shops using it with similar shops that don't.</p>
+  </section>`;
+}
+
+function partners(st){
+  const rows=S.partners.map(p=>{const s=st.per[p.id];return {p,s}});
+  const table=`<div class="tw desk"><table class="ptable"><thead><tr>
+      <th>Partner</th><th>Status</th><th class="r">Paid visits<br>they sent you</th><th class="r">Paid visits<br>you sent them</th><th class="r">Commission<br>you paid</th><th class="r">Commission<br>you earned</th><th class="r">Rate</th><th></th></tr></thead><tbody>
+    ${rows.map(({p,s})=>`<tr data-a="partner" data-v="${p.id}" tabindex="0" aria-label="Open ${esc(p.name)}">
+      <td><div class="pname">${esc(p.name)}</div><div class="pkind">${esc(p.kind)} · ${p.dist} m</div></td>
+      <td>${pill(p)}</td><td class="r num">${n(s.inBought)}</td><td class="r num">${n(s.outBought)}</td>
+      <td class="r">${rs(s.paid)}</td><td class="r">${rs(s.earned)}</td><td class="r">${p.rate}%</td><td class="r" style="color:var(--brand);font-weight:600">Open →</td></tr>`).join('')}
+    </tbody></table></div>`;
+  const cards=`<div class="pcards mob">${rows.map(({p,s})=>{const o=S.open.has(p.id);return `<div class="pcard" data-open="${o}">
+      <button type="button" data-a="expand" data-v="${p.id}" aria-expanded="${o}">
+        <span><span class="pname">${esc(p.name)}</span> <span class="pkind">· ${p.dist} m</span></span><span class="chev" aria-hidden="true">⌄</span>
+        <span class="quick"><b>${n(s.inBought)}</b> sent you · <b>${n(s.outBought)}</b> you sent &nbsp;${pill(p)}</span>
+      </button>
+      ${o?`<div class="pbody"><dl class="kv">
+        <dt>Paid visits they sent you</dt><dd>${n(s.inBought)}</dd>
+        <dt>Paid visits you sent them</dt><dd>${n(s.outBought)}</dd>
+        <dt>Commission you paid</dt><dd>${rs(s.paid)}</dd>
+        <dt>Commission you earned</dt><dd>${rs(s.earned)}</dd>
+        <dt>Commission rate</dt><dd>${p.rate}%</dd></dl>
+        <button type="button" class="btn ghost full" data-a="partner" data-v="${p.id}">Hours, perks, limit and pause</button></div>`:''}
+    </div>`}).join('')}</div>`;
+  return `<section class="card" aria-labelledby="h-p" style="display:grid;gap:12px">
+    <div style="display:grid;gap:6px"><span class="eyebrow">Partners, ${RANGES[S.range].label.toLowerCase()}</span><h2 id="h-p">Which partnerships are working</h2>
+    <p class="small muted">Paid visits only: customers who claimed a pass and then paid.</p></div>
+    ${table}${cards}
+  </section>`;
+}
+
+function rulesCard(){
+  return `<section class="card" aria-labelledby="h-r" style="display:grid;gap:12px">
+    <div style="display:grid;gap:6px"><span class="eyebrow">Your rules</span><h2 id="h-r">Where Padosi may send your customers</h2>
+    <p class="small muted">Write it the way you'd say it, in English or Hinglish.</p></div>
+    <ul class="rules">${S.rules.map(r=>`<li>${esc(r.text)}<div class="read">We follow this as: ${esc(r.read)}</div></li>`).join('')}</ul>
+    <form class="addrow" data-form="rule"><label for="rule-in" class="sr" style="position:absolute;left:-9999px">New rule</label>
+      <input id="rule-in" type="text" placeholder="e.g. Sundays ko pharmacy mat bhejo" autocomplete="off">
+      <button class="btn" type="submit">Add rule</button></form>
+  </section>`;
+}
+
+function viewMain(){
+  const st=stats();
+  return header()+demoBar()+`<main class="gutter"><div class="inner">
+    <div class="top">${heads(st)}${recCard()}</div>
+    <div class="refs">${refSection('in',st)}${refSection('out',st)}</div>
+    ${money(st)}
+    ${partners(st)}
+    ${rulesCard()}
+    <p class="foot">Sample data for the Padosi demo. Shops near ${ME.name} and every pass, bill and amount are made up.</p>
+  </div></main>`;
+}
+
+/* ---------- first-use ---------- */
+const NEAR=[{id:'chai',name:'Ganesh Chai Corner',kind:'Chai & snacks stall',dist:80,why:'Busy 3–5 PM when you are quiet'},
+  {id:'lunchbox',name:'Lunch Box',kind:'Thalis & tiffin',dist:120,why:'Lunch crowd often wants something sweet'},
+  {id:'pharmacy',name:'Shree Sai Medical',kind:'Pharmacy',dist:150,why:'Open late, steady footfall'}];
+const RULE_EX=["Don't send people to other dessert shops","Raat 10 ke baad sirf paas wali dukaan","Only send customers to places open now"];
+function viewFirstUse(){
+  const f=S.fu;
+  return header()+demoBar()+`<main class="gutter"><div class="inner">
+    <section class="card" style="display:grid;gap:14px">
+      <span class="eyebrow">Joined today · Sun 29 Nov</span>
+      <h2 style="font-size:1.6rem">Welcome to Padosi, ${ME.name}</h2>
+      <p>Joining is free. You pay a small fee only when a neighbour's customer actually buys from you.</p>
+      <ol class="steps">
+        <li><div><b>Pick a neighbour to partner with.</b><p class="muted small">They get a request on their Padosi app. Once they say yes, you're both live.</p></div></li>
+        <li><div><b>Set your perk and rules.</b><p class="muted small">A perk that doesn't cut your price, like a free topping or priority pickup.</p></div></li>
+        <li><div><b>Customers start moving.</b><p class="muted small">After someone pays you on Paytm, they see "Next stop?" with your partners. If they pay there with the pass, you both see it here.</p></div></li>
+      </ol>
+    </section>
+    <div class="refs">
+      <section class="card" style="display:grid;gap:10px" aria-labelledby="fu-p"><span class="eyebrow">Step 1</span><h2 id="fu-p">Add your first partner</h2>
+        <p class="small muted">Open, enrolled shops within a 3-minute walk.</p>
+        <div>${NEAR.map(x=>{const inv=f.invited.has(x.id);return `<div class="nb"><div><div class="pname">${x.name}</div><div class="pkind">${x.kind} · ${x.dist} m · ${x.why}</div></div>
+          ${inv?`<span class="pill wait">Invite sent</span>`:`<button type="button" class="btn" data-a="invite" data-v="${x.id}">Invite</button>`}</div>`}).join('')}</div>
+        ${f.invited.size?`<p class="note">${f.invited.size===1?'Your invite is':'Your invites are'} waiting for a yes. Most neighbours reply within a day.</p>`:''}
+      </section>
+      <section class="card" style="display:grid;gap:10px" aria-labelledby="fu-r"><span class="eyebrow">Step 2</span><h2 id="fu-r">Your perk and first rule</h2>
+        <form data-form="fu-perk" class="field"><label for="fu-perk">Perk for customers your neighbours send</label>
+          <div class="addrow"><input id="fu-perk" type="text" value="${esc(f.perk)}" placeholder="e.g. Free extra topping on any sundae"><button class="btn" type="submit">Save</button></div>
+          ${f.perk?`<span class="help" style="color:var(--good);font-weight:600">Saved: ${esc(f.perk)}</span>`:`<span class="help">Not set yet.</span>`}</form>
+        <form data-form="fu-rule" class="field"><label for="fu-rule">A rule, in your own words</label>
+          <div class="addrow"><input id="fu-rule" type="text" placeholder="Type a rule or tap an example"><button class="btn" type="submit">Add rule</button></div></form>
+        <div class="chips">${RULE_EX.map(x=>`<button type="button" class="chip" data-a="fu-chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+        ${f.rules.length?`<ul class="rules">${f.rules.map(r=>`<li>${esc(r)}<div class="read">Saved. Padosi will follow this.</div></li>`).join('')}</ul>`:`<p class="none">No rules yet. Without rules, Padosi suggests any open partner nearby.</p>`}
+      </section>
+    </div>
+    <div class="refs">
+      <section class="card" style="display:grid;gap:10px"><span class="eyebrow">Coming to you</span><h2>Customers sent to my shop</h2>
+        <div class="empty"><span class="big num">0</span><b>No customers yet</b><p class="small muted">When a partner's customer pays you with a Padosi pass, you'll see it here, with the bill and the partner who sent them.</p></div></section>
+      <section class="card" style="display:grid;gap:10px"><span class="eyebrow">Going from you</span><h2>Customers I sent to neighbours</h2>
+        <div class="empty"><span class="big num">0</span><b>No customers yet</b><p class="small muted">Once you have a partner, your customers see them on the Paytm screen after paying. Each one who buys there earns you commission.</p></div></section>
+    </div>
+    <section class="card" style="display:grid;gap:8px"><span class="eyebrow">Money</span><h2>${rs(0)} so far</h2>
+      <p class="muted">You pay nothing until a referred customer buys from you. Then it's a small fee per paid visit.</p></section>
+    <p class="foot">Sample data for the Padosi demo.</p>
+  </div></main>`;
+}
+
+/* ---------- sheets ---------- */
+const KIND={sales:{title:'Sales from referrals',col:'Commission paid',dir:'in',val:t=>t.bill,col2:t=>t.comm,hl:'bill',desc:`Every bill paid at ${ME.name} with a neighbour's pass.`},
+  paid:{title:'Commission you paid partners',col:'Commission paid',dir:'in',val:t=>t.comm,col2:t=>t.comm,hl:'fee',desc:'Your commission to the neighbour who sent each paying customer.'},
+  earned:{title:'Commission you earned',col:'Commission earned',dir:'out',val:t=>t.comm,col2:t=>t.comm,hl:'fee',desc:'Commission neighbours owe you for customers you sent who paid there.'},
+  fees:{title:'Padosi fees',col:'Padosi fee',dir:'in',val:t=>t.fee,col2:t=>t.fee,hl:'fee',desc:`${rs(FEE)} for each paid visit you received. Nothing for passes that weren't used.`}};
+function sheetTxns(kind){
+  const k=KIND[kind], list=LEDGER.filter(t=>inRange(t)&&t.dir===k.dir&&t.status==='bought').sort((a,b)=>b.at-a.at);
+  const total=list.reduce((a,t)=>a+k.val(t),0), billSum=list.reduce((a,t)=>a+t.bill,0), colSum=list.reduce((a,t)=>a+k.col2(t),0);
+  const shopCol=k.dir==='in'?'Sent by':'Bought at';
+  const hb=k.hl==='bill'?'hl':'', hf=k.hl==='fee'?'hl':'';
+  return {title:`${k.title}`, sub:`${RANGES[S.range].label} · ${RANGES[S.range].text}`, body:`
+    <div class="total"><span class="v num">${rs(total)}</span><span class="muted">= the sum of the ${n(list.length)} ${plural(list.length,'purchase','purchases')} below</span></div>
+    <p class="small">${k.desc} ${kind==='fees'?'':`<span class="atag">Assumed rate ${BASE_RATE}%</span>`}</p>
+    ${list.length?`<div class="tx" role="table" aria-label="${k.title} purchases">
+      <div class="txr head" role="row"><span class="when">Date & time</span><span class="who">${shopCol}</span><span class="code">Pass code</span><span class="amt">Bill</span><span class="fee">${k.col}</span></div>
+      ${list.map(t=>`<div class="txr" role="row"><span class="who">${esc(P(t.p).name)}</span><span class="meta"><span class="when">${dLabel(t.at)}, ${tLabel(t.at)}</span><span class="dot"> · </span><span class="code">${t.code}</span></span>
+        <span class="amt ${hb}"><span class="lab small muted">Bill </span>${rs(t.bill)}</span><span class="fee ${hf}"><span class="lab">${k.col.replace('Commission','Comm.')} </span>${rs(k.col2(t))}</span></div>`).join('')}
+      <div class="txr foot" role="row"><span class="who">Total, ${n(list.length)} ${plural(list.length,'purchase','purchases')}</span><span class="amt">${rs(billSum)}</span><span class="fee">${rs(colSum)}</span></div>
+    </div>`:`<p class="none">No purchases in this period.</p>`}`};
+}
+function sheetPartner(id){
+  const p=P(id), st=stats().per[id], s=status(p);
+  return {title:p.name, sub:`${p.kind} · ${p.dist} m, ${p.walk} min walk`, body:`
+    <div>${pill(p)}</div>
+    ${p.id==='chai'&&S.rec.status==='awaiting'?`<p class="note">You've asked to change the terms. Current terms stay until Ganesh Chai Corner approves.</p>`:''}
+    ${p.newTerms?`<p class="note">New terms approved today. They start Mon 30 Nov.</p>`:''}
+    <dl class="kv">
+      <dt>Their shop is open</dt><dd>${p.open}</dd>
+      <dt>Hours they can send you customers</dt><dd>${winText(p.win)}</dd>
+      <dt>Daily limit</dt><dd>${n(p.limit)} pass holders a day</dd>
+      <dt>Perk your customers get there</dt><dd>${esc(p.theirPerk)}</dd>
+      <dt>Perk their customers get here</dt><dd>${esc(p.yourPerk)}</dd>
+      <dt>Commission rate <span class="atag">Assumption</span></dt><dd>${p.rate}% of the bill</dd>
+    </dl>
+    <button type="button" class="switch" role="switch" aria-checked="${!p.paused}" data-a="pause" data-v="${p.id}">
+      <span><b>${p.paused?'Referrals are paused':'Referrals are on'}</b><br><span class="small muted">${p.paused?`Paytm won't suggest ${esc(p.name)} to your customers, or you to theirs. Tap to turn back on.`:`Tap to pause both ways. Past numbers stay as they are.`}</span></span>
+      <span class="knob" aria-hidden="true"></span></button>
+    <div style="display:grid;gap:6px"><h3>${RANGES[S.range].label}</h3>
+    <dl class="kv">
+      <dt>They sent you</dt><dd>${ph(st.inClaim)}, ${n(st.inBought)} bought</dd>
+      <dt>You sent them</dt><dd>${ph(st.outClaim)}, ${n(st.outBought)} bought</dd>
+      <dt>Sales from their customers</dt><dd>${rs(st.sales)}</dd>
+      <dt>Commission you paid them</dt><dd>${rs(st.paid)}</dd>
+      <dt>Commission you earned from them</dt><dd>${rs(st.earned)}</dd>
+    </dl></div>`};
+}
+const HOUR_OPTS=[10,11,12,13,14,15,16,17,18,19,20,21,22,23];
+function sheetReview(){
+  const d=S.rec.draft, chai=P('chai');
+  const opt=(sel,ex)=>HOUR_OPTS.filter(h=>!ex||ex(h)).map(h=>`<option value="${h}" ${h===sel?'selected':''}>${hourLabel(h)}</option>`).join('');
+  return {title:'Review change', sub:'Partnership with Ganesh Chai Corner', body:`
+    <p class="small muted">Change anything below. Each field shows what it is today.</p>
+    <div class="field"><label for="rv-perk">Perk for customers they send you</label>
+      <input id="rv-perk" type="text" value="${esc(d.perk)}" data-in="perk">
+      <span class="was">Today: ${esc(chai.yourPerk)}</span></div>
+    <div class="field"><span class="label" id="rv-h">Hours they can send you customers</span>
+      <div class="two"><select id="rv-from" aria-label="From" data-in="from">${opt(d.from)}</select><select id="rv-to" aria-label="To" data-in="to">${opt(d.to)}</select></div>
+      <span class="was">Today: ${winText(chai.win)}</span></div>
+    <div class="field"><span class="label">Daily limit</span>
+      <div class="stepper"><button type="button" data-a="step" data-v="limit:-1" aria-label="Lower daily limit">−</button><output id="rv-limit">${d.limit}</output><button type="button" data-a="step" data-v="limit:1" aria-label="Raise daily limit">+</button><span class="muted">pass holders a day</span></div>
+      <span class="was">Today: ${chai.limit}</span></div>
+    <div class="field"><span class="label">Commission you pay them <span class="atag">Assumption</span></span>
+      <div class="stepper"><button type="button" data-a="step" data-v="rate:-1" aria-label="Lower commission">−</button><output id="rv-rate">${d.rate}%</output><button type="button" data-a="step" data-v="rate:1" aria-label="Raise commission">+</button></div>
+      <span class="was" id="rv-eg"></span></div>
+    <div id="rv-who"></div>
+    <div class="actions"><button type="button" class="btn" id="rv-go" data-a="send"></button><button type="button" class="btn ghost" data-a="close">Cancel</button></div>`};
+}
+function reviewDiff(){
+  const d=S.rec.draft, c=P('chai'); const cw=c.win[0];
+  const both = d.from!==cw[0]||d.to!==cw[1]||c.win.length!==1||d.limit!==c.limit||d.rate!==c.rate;
+  const perk = d.perk.trim()!==c.yourPerk;
+  return {both,perk,any:both||perk,valid:d.from<d.to&&d.perk.trim().length>0};
+}
+function syncReview(){
+  const d=S.rec.draft, df=reviewDiff();
+  const q=id=>document.getElementById(id); if(!q('rv-who')) return;
+  q('rv-limit').textContent=d.limit; q('rv-rate').textContent=d.rate+'%';
+  q('rv-eg').textContent=`Today: ${P('chai').rate}%. On a ₹300 sundae order you'd pay them ${rs(300*d.rate/100)}.`;
+  const who=q('rv-who'), go=q('rv-go');
+  if(!df.valid){who.className='who-agrees both';who.textContent=d.from>=d.to?'The end time must be after the start time.':'Write a perk for their customers.';go.disabled=true;go.textContent='Send for approval';return}
+  go.disabled=!df.any;
+  if(!df.any){who.className='who-agrees me';who.textContent='Nothing changed yet.';go.textContent='Approve';return}
+  if(df.both){who.className='who-agrees both';who.textContent='This changes terms for both shops, so Ganesh Chai Corner has to approve it. Until then, today\'s terms stay.';go.textContent='Approve and send to Ganesh Chai Corner'}
+  else {who.className='who-agrees me';who.textContent='Only your perk changes, so this affects only your shop. It goes live as soon as you approve.';go.textContent='Approve and turn on'}
+}
+
+function renderSheet(){
+  const L=document.getElementById('layer'); const sh=S.sheet;
+  if(!sh){L.innerHTML=toastHtml();return}
+  const v = sh.type==='txns'?sheetTxns(sh.v):sh.type==='partner'?sheetPartner(sh.v):sheetReview();
+  L.innerHTML=`<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="sheet-h"><div class="ttl"><h2 id="sh-t">${esc(v.title)}</h2><span class="small muted">${v.sub}</span></div><button type="button" class="x" data-a="close" aria-label="Close">×</button></div>
+    <div class="sheet-b">${v.body}</div></div>`+toastHtml();
+  if(sh.type==='review') syncReview();
+}
+let TOAST=null, toastTimer=null;
+function toastHtml(){return TOAST?`<div class="toast" role="status">${esc(TOAST)}</div>`:''}
+function toast(msg){TOAST=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{TOAST=null;renderSheet()},3200)}
+
+function render(){
+  const y=window.scrollY;
+  document.getElementById('app').innerHTML = S.firstUse?viewFirstUse():viewMain();
+  renderSheet();
+  window.scrollTo(0,y);
+}
+function openSheet(type,v){const first=!S.sheet;S.sheet={type,v};renderSheet();if(first){const x=document.querySelector('.sheet .x');x&&x.focus()}}
+function closeSheet(){S.sheet=null;renderSheet()}
+
+/* ---------- actions ---------- */
+function approve(){
+  if(S.rec.status!=='awaiting') return;
+  const c=P('chai'), d=S.rec.sent;
+  c.win=[[d.from,d.to]]; c.limit=d.limit; c.rate=d.rate; c.yourPerk=d.perk; c.newTerms=true; c.paused=false;
+  S.rec.status='approved'; toast('Ganesh Chai Corner approved the new terms.'); render();
+}
+const A = {
+  range:v=>{S.range=v;render()},
+  first:()=>{S.firstUse=!S.firstUse;S.sheet=null;render();window.scrollTo(0,0)},
+  reset:()=>{S=fresh();TOAST=null;render();window.scrollTo(0,0)},
+  jump:v=>{const el=document.getElementById(v);if(el){el.scrollIntoView({behavior:'smooth',block:'start'})}},
+  txns:v=>openSheet('txns',v),
+  partner:v=>openSheet('partner',v),
+  close:closeSheet,
+  expand:v=>{S.open.has(v)?S.open.delete(v):S.open.add(v);render()},
+  pause:v=>{const p=P(v);p.paused=!p.paused;toast(p.paused?`Paused referrals with ${p.name}.`:`Referrals with ${p.name} are back on.`);render()},
+  review:()=>{S.rec.draft={...REC0,...(S.rec.lastDraft||{})};openSheet('review')},
+  dismiss:()=>{S.rec.status='dismissed';render()},
+  undismiss:()=>{S.rec.status='new';render()},
+  withdraw:()=>{S.rec.status='new';S.rec.sent=null;toast('Request withdrawn. Nothing changed.');render()},
+  step:v=>{const [f,dd]=v.split(':');const d=S.rec.draft;const lim={limit:[1,40],rate:[0,15]}[f];d[f]=Math.max(lim[0],Math.min(lim[1],d[f]+Number(dd)));syncReview()},
+  send:()=>{const df=reviewDiff();if(!df.valid||!df.any)return;const d={...S.rec.draft,perk:S.rec.draft.perk.trim()};S.rec.lastDraft=d;
+    if(df.both){S.rec.status='awaiting';S.rec.sent=d;S.sheet=null;toast('Sent to Ganesh Chai Corner for approval.')}
+    else{P('chai').yourPerk=d.perk;S.rec.status='live';S.sheet=null;toast('New perk is live.')}
+    render()},
+  approve,
+  invite:v=>{S.fu.invited.add(v);toast('Invite sent.');render()},
+  'fu-chip':v=>{const i=document.getElementById('fu-rule');if(i){i.value=v;i.focus()}}
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]'); if(!el) return;
+  const fn=A[el.dataset.a]; if(fn){e.preventDefault();fn(el.dataset.v)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&S.sheet){closeSheet();return}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-a]')){e.preventDefault();A.partner(e.target.dataset.v)}
+});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.in; if(!k) return;
+  S.rec.draft[k]= k==='perk'?e.target.value:Number(e.target.value); syncReview();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault(); const f=e.target.dataset.form;
+  if(f==='rule'){const i=document.getElementById('rule-in');const v=i.value.trim();if(!v)return;S.rules.push({text:v,read:'Saved as written. Padosi checks this before every suggestion.'});toast('Rule saved.');render()}
+  if(f==='fu-rule'){const i=document.getElementById('fu-rule');const v=i.value.trim();if(!v)return;S.fu.rules.push(v);toast('Rule saved.');render()}
+  if(f==='fu-perk'){const i=document.getElementById('fu-perk');const v=i.value.trim();if(!v)return;S.fu.perk=v;toast('Perk saved.');render()}
+});
+
+render();
+window.__padosi={LEDGER,stats:()=>stats(),state:()=>S};
+})();
+</script>

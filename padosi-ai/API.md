@@ -1,0 +1,231 @@
+# Padosi backend API — v1.2 (final)
+
+Base URL: `http://localhost:3000` (Android emulator: `http://10.0.2.2:3000`). JSON everywhere, CORS open.
+Backend code: `padosi-ai/backend/` (Node + Fastify + Postgres/PostGIS). Times are **IST local** strings `YYYY-MM-DD HH:MM:SS`.
+Money is in ₹ (`*_inr`), numbers, may carry 2 decimals for commission.
+
+## Changelog
+- **v1.3** (additive): customer spend views for the voice agent: `GET /me/spend`, `GET /me/payments` (see 6, 7).
+- **v1.2** (additive): **city-wide**, matching search CONTRACT v1.3. Every payment goes to the agent (Mulund/Casserts
+  included), and any Mumbai merchant can send or receive (config `ENROLLED_ONLY=false`). The backend falls back to its local
+  pick when the agent errors, takes more than 40 s, or returns no suggestions (`agent_error`: `agent_returned_no_suggestions`).
+  Merchants without their own perk get a category default: `perk.perk_id` like `PDEF-dessert`, and `perk.is_default: true`
+  on agent-sourced suggestions.
+  Only pilot partners (seed `enrolled`) get `pass_ready: true`. Other shops can still be suggested, but
+  `POST /passes` for them returns `409 not_pass_ready` (backend config `PASSES_PILOT_ONLY=true`, the default).
+- **v1.1** (additive, nothing renamed): `POST /payments` response adds `pass_error` (why a given `pass_code` was not
+  applied; the payment itself still goes through). Next-stop `result` adds `agent_mode` and, on fallback, `agent_error`.
+  Recommendation `proposed_change` adds `type`. `GET /merchant/recommendation` can return `404 no_recommendation`.
+  `PATCH /merchant/partners/:id` accepts `{"daily_limit": null}` (back to default 20) and `{"paused": bool}`.
+  Empty JSON bodies are accepted on every POST.
+- **v1.0** — first stable version.
+
+## Auth (demo only, no passwords)
+| Who | Header | Fallback (for EventSource / browser links) |
+|---|---|---|
+| Customer | `X-Customer-Id: C000123` | `?customer_id=C000123` |
+| Merchant | `X-Merchant-Id: M90001` | `?merchant_id=M90001` |
+
+Unknown customer ids are auto-created. Missing header on a protected route → `401 {"error":"missing_customer_id"}`.
+
+**Errors** always look like `{"error":"code","message":"human text"}` with a 4xx/5xx status.
+
+## Demo ids
+- Demo merchant: **`M90001` Casserts** (dessert café, Mulund West) + neighbours `M90002`–`M90007`. Demo customer for Mulund: `C900001`.
+- Real lanes (customer flow, the live agent knows these): bandra_west paid merchants `M00096`, `M00417`, `M00748`, `M01506`, `M00945`, `M03047`; demo customer `C000000`.
+- `GET /demo/personas` returns these lists.
+
+---
+## Customer flow
+
+### 1. `GET /merchants?lane=bandra_west&q=cafe&limit=20` — shops to "pay" at
+Also `lane=mulund`. Response:
+```json
+{"merchants":[{"merchant_id":"M00096","name":"Bombay Salad Co","category":"cafe","locality":"Bandra West",
+  "lat":19.06,"lon":72.83,"enrolled":true,"open_now":true,"avg_ticket_inr":450,"perk_text":"Free cookie"}]}
+```
+`GET /merchants/:id` → one merchant plus `hours` (`[{"dow":0,"open":"08:00","close":"23:00"}]`, dow 0 = Monday) and `perk`.
+
+### 2. `POST /payments` — simulate a Paytm payment (customer)
+```json
+{"merchant_id":"M00096","amount_inr":420,"pass_code":"PDS-7F3A1C","status":"SUCCESS","next_stop":true}
+```
+`pass_code` optional (if omitted, the customer's newest active pass for this merchant is used). `status` optional,
+`"FAILED"` simulates a failed payment (never redeems). `next_stop` default true.
+Response `201`:
+```json
+{"txn":{"txn_id":"TL1A2B3C4D","merchant_id":"M00096","merchant_name":"Bombay Salad Co","amount_inr":420,
+        "status":"SUCCESS","source":"padosi_referral","ts":"2026-11-29 19:02:11","pass_id":"PL5E6F7A8B"},
+ "redeemed_pass":{"pass_id":"PL5E6F7A8B","pass_code":"PDS-7F3A1C","status":"redeemed","from_merchant_id":"M00417",
+        "to_merchant_id":"M00096","perk_text":"Free cookie","redeemed_amount_inr":420},
+ "pass_error":null,
+ "next_stop":{"session_id":"ns_8c1f0e","status":"pending",
+        "events_url":"/next-stop/ns_8c1f0e/events","poll_url":"/next-stop/ns_8c1f0e"}}
+```
+`redeemed_pass` is `null` when no pass applied. `pass_error` is `null` or e.g.
+`{"error":"pass_redeemed","message":"That pass is already redeemed"}` (codes: `pass_not_found`, `pass_not_yours`,
+`pass_wrong_merchant`, `pass_redeemed`, `pass_expired`). `next_stop` is `null` for failed payments or `next_stop:false`.
+**Only a SUCCESS payment at the pass's partner counts as a visit.** Claiming a pass alone never does.
+
+### 3. Next stop — the AI call (10–25 s), with stages
+The payment already started a session. To re-ask with a chip, create a new session:
+`POST /next-stop` `{"txn_id":"TL1A2B3C4D","chosen_category":"dessert","exclude_merchant_ids":[]}` → `202 {"session_id":"ns_9d2a11","status":"pending","events_url":"...","poll_url":"..."}`
+
+**SSE** `GET /next-stop/:session_id/events` (text/event-stream). Events, in order (replayed if you connect late):
+```
+event: stage
+data: {"stage":"finding_nearby","label":"Finding nearby shops","detail":"14 shops within 500 m","t_ms":40}
+
+event: stage
+data: {"stage":"checking_open","label":"Checking who's open","detail":"9 open right now","t_ms":900}
+
+event: stage
+data: {"stage":"picking_perk","label":"Picking your perk","detail":null,"t_ms":1800}
+
+event: result
+data: { ...result object below... }
+```
+On failure: `event: error` `data: {"error":"agent_failed","message":"..."}` (rare — the backend falls back to a local pick).
+Heartbeat comments (`: ping`) every 10 s.
+
+**Polling** `GET /next-stop/:session_id`:
+```json
+{"session_id":"ns_8c1f0e","status":"pending","stage":"checking_open",
+ "stages":[{"stage":"finding_nearby","label":"Finding nearby shops","detail":"14 shops within 500 m","t_ms":40}],
+ "result":null}
+```
+`status`: `pending | done | error`. When `done`, `result` is:
+```json
+{"headline":"Next stop? Melting Morsels is right around the corner",
+ "chips":[{"category":"dessert","label":"Dessert"},{"category":"chai","label":"Chai"},{"category":"skip","label":"Skip"}],
+ "suggestions":[{"merchant_id":"M00374","name":"Melting Morsels","category":"dessert","lat":19.06,"lon":72.83,
+   "walk_min":0.9,"distance_m":65,"busyness_now":0.13,"perk":{"perk_id":"P0042","text":"Free waffle cone upgrade"},
+   "reason":"Dessert stop - right next door, no wait right now","confidence":0.88,"pass_ready":true}],
+ "pass_ready":true,"partner_merchant_id":"M00374","referrals_paused":false,"rules_applied":["..."],
+ "source":"agent","agent_mode":"llm_tools","latency_ms":14210}
+```
+`source`: `agent` (the :8002 agent answered) or `local_fallback` (agent down, slower than 40 s, or it
+returned no suggestions; then `agent_error` says why). `agent_mode` is the agent's own path
+(`llm_tools | llm_json | fallback`). Partners that paused this shop / are at their daily limit are already excluded.
+`suggestions` can be empty (then show `headline` politely). The `skip` chip is always last.
+
+`POST /next-stop/:session_id/skip` → `{"ok":true}` (records the Skip).
+
+### 4. `POST /passes` — pick a suggestion → one-time pass
+```json
+{"session_id":"ns_8c1f0e","merchant_id":"M00374"}
+```
+Response `201`:
+```json
+{"pass_id":"PL5E6F7A8B","pass_code":"PDS-7F3A1C","status":"active",
+ "qr_payload":"padosi://pass/PL5E6F7A8B?code=PDS-7F3A1C&to=M00374&exp=20261129220211&sig=3f9a0c1d",
+ "from_merchant":{"merchant_id":"M00096","name":"Bombay Salad Co"},
+ "to_merchant":{"merchant_id":"M00374","name":"Melting Morsels","category":"dessert","lat":19.06,"lon":72.83,"walk_min":0.9},
+ "perk":{"perk_id":"P0042","text":"Free waffle cone upgrade"},
+ "issued_at":"2026-11-29 19:02:30","expires_at":"2026-11-29 22:02:30"}
+```
+Errors: `404 session_not_found`, `400 not_suggested` (merchant wasn't in that session's suggestions),
+`409 pass_already_issued` (one pass per session; body also has `pass`), `409 partner_paused`,
+`409 daily_limit_reached`, `409 partner_closed`, `409 not_pass_ready` (shop isn't a Padosi pilot partner).
+
+### 5. `GET /me/passes?status=active` — my passes
+`status` optional: `active | redeemed | expired`. Response `{"passes":[ <pass object as above, plus "redeemed_at","redeemed_amount_inr"> ]}`.
+`GET /passes/:pass_code` → one pass (merchant scan / deep link; any caller).
+
+### 6. `GET /me/spend?period=week` — my spending (voice agent)
+Totals over the customer's own (simulated) Paytm payments. `period`: `today | yesterday | week | last_week | month |
+last_month | last_7_days | last_30_days | all` (IST; week starts Monday; default `week`). Optional `category`
+(`dessert`, `chai`, …), `merchant` (name substring or `M…` id), `as_of=YYYY-MM-DD`.
+```json
+{"customer_id":"C900001","period":"week","range":{"from":"2026-11-23 00:00:00","to":"2026-11-30 00:00:00"},
+ "filters":{"category":null,"merchant":null},"total_inr":6461,"count":19,"failed_count":0,"biggest_payment_inr":671,
+ "avg_payment_inr":340,"first_payment_at":"2026-11-23 14:02:56","last_payment_at":"2026-11-29 14:14:11",
+ "top_categories":[{"category":"restaurant","total_inr":3921,"count":6}],
+ "top_merchants":[{"merchant_id":"M90004","name":"Spice Route Kitchen","category":"restaurant","total_inr":3921,"count":6}],
+ "by_day":[{"day":"2026-11-23","total_inr":317,"count":2}],"data_through":"2026-11-29 14:14:11",
+ "note":"Simulated Paytm payments (demo data). Totals count SUCCESS payments only."}
+```
+`total_inr`/`count` count SUCCESS payments only; `failed_count` = the rest. `data_through` = the customer's latest payment
+(real-lane seed customers end on 22 Nov 2026).
+
+### 7. `GET /me/payments?limit=5&period=all` — my recent payments
+Newest first, `limit` 1–50 (default 5), same `period`/`category`/`merchant` filters (default period `all`).
+`{"customer_id":"C900001","period":"all","range":{...},"payments":[{"txn_id":"TL1DEC0E93","ts":"2026-11-29 14:14:11",
+"amount_inr":650,"status":"SUCCESS","merchant_id":"M90004","merchant_name":"Spice Route Kitchen","category":"restaurant",
+"locality":"Mulund West","payment_method":"UPI","source":"organic","pass_id":null}],"note":"..."}`
+
+---
+## Merchant (header `X-Merchant-Id`)
+Periods: `period=today|week|month` (IST; week starts Monday). Optional `as_of=2026-11-22` to look at a past day
+(real-lane seed data covers 26 Oct – 22 Nov 2026; Casserts data is generated up to "now").
+
+### `GET /merchant/me`
+`{"merchant_id":"M90001","name":"Casserts","category":"dessert","locality":"Mulund West","lat":..,"lon":..,"open_now":true,"perk":{...},"hours":[...]}`
+
+### `GET /merchant/summary?period=week`
+```json
+{"period":"week","range":{"from":"2026-11-23 00:00:00","to":"2026-11-30 00:00:00"},
+ "sent_to_me":{"label":"Customers sent to my shop","passes_claimed":41,"purchases_completed":27,"sales_inr":8940,
+   "by_partner":[{"merchant_id":"M90004","name":"Spice Route Kitchen","passes_claimed":22,"purchases_completed":16,"sales_inr":5310}]},
+ "sent_by_me":{"label":"Customers I sent to neighbours","passes_claimed":18,"purchases_completed":9,"sales_inr":3120,
+   "by_partner":[ ... ]}}
+```
+`passes_claimed` = passes issued in the period; `purchases_completed` = SUCCESS payments that redeemed a pass in the period.
+
+### `GET /merchant/money?period=month`
+```json
+{"period":"month","range":{...},
+ "assumptions":{"commission_rate":0.05,"fee_per_paid_visit_inr":5,
+   "note":"ASSUMPTION: receiving shop pays 5% referral commission to the sending shop + ₹5 platform fee per paid visit"},
+ "sales_from_referrals":{"total_inr":8940,"count":27,"transactions":[{"txn_id":"TC000123","ts":"...","amount_inr":340,"partner_merchant_id":"M90004","partner_name":"Spice Route Kitchen","pass_id":"PC000045"}]},
+ "commission_paid":{"total_inr":447.0,"count":27,"transactions":[{"txn_id":"TC000123","ts":"...","base_amount_inr":340,"amount_inr":17.0,"partner_merchant_id":"M90004","partner_name":"..."}]},
+ "commission_earned":{"total_inr":156.0,"count":9,"transactions":[ ...same shape, partner = shop that received... ]},
+ "platform_fees":{"total_inr":135,"count":27,"transactions":[{"txn_id":"TC000123","ts":"...","amount_inr":5,"partner_merchant_id":"M90004","partner_name":"..."}]},
+ "net_inr":8514.0}
+```
+Every `total_inr` equals the sum of its `transactions[].amount_inr`. `net_inr = sales − commission_paid + commission_earned − platform_fees`.
+
+### Partners
+- `GET /merchant/partners` →
+```json
+{"partners":[{"merchant_id":"M90004","name":"Spice Route Kitchen","category":"restaurant","distance_m":180,"walk_min":2.4,
+  "open_now":true,"perk_text":"Free masala papad","paused":false,"daily_limit":8,"they_paused_me":false,
+  "week":{"sent_to_me":16,"sent_by_me":4}}]}
+```
+- `GET /merchant/partners/:id` → partner object + `hours`, `perk`, `today: {"passes_from_them":3,"daily_limit":8}`, `recent_visits:[...]`.
+- `POST /merchant/partners/:id/pause` / `POST /merchant/partners/:id/resume` → updated partner object.
+  Pause = I neither send customers to them nor accept passes from them.
+- `PATCH /merchant/partners/:id` `{"daily_limit":12}` → updated partner object (max passes per day I accept from them;
+  `null` = default 20). Pass issuance returns `409 daily_limit_reached` once today's passes from that shop hit it.
+
+### AI recommendation (one at a time)
+`GET /merchant/recommendation` →
+```json
+{"recommendation_id":"RC1a2b3c","status":"proposed","affects_partner":true,"partner_merchant_id":"M90004","partner_name":"Spice Route Kitchen",
+ "observed_pattern":{"text":"Spice Route Kitchen hit your 8/day cap on 6 of the last 14 days; 72% of their passes became purchases, mostly 20:00–22:00.",
+   "evidence":{"days_at_cap":6,"days_observed":14,"redemption_rate":0.72,"peak_window":"20:00-22:00","purchases_30d":58}},
+ "proposed_change":{"type":"raise_limit_joint_offer","text":"Raise the cap to 15/day and offer 'Free topping' to their diners 20:00–22:00; send your late customers back to them.",
+   "terms":{"daily_limit":15,"perk_text":"Free topping","window":"20:00-22:00","reciprocal":true}},
+ "generated_by":"rules","created_at":"...","updated_at":"..."}
+```
+`status`: `proposed | awaiting_partner_approval | active | rejected`. `type`: `raise_limit_joint_offer | joint_offer | pause_partner`
+(only `pause_partner` affects just my shop). `404 no_recommendation` when there's not enough activity yet.
+- `PATCH /merchant/recommendation/:id` `{"terms":{"daily_limit":12}}` → owner edits (merged; `proposed_change.text` regenerated).
+- `POST /merchant/recommendation/:id/approve` → `active` if only my shop is affected, else `awaiting_partner_approval`.
+- `POST /merchant/recommendation/:id/reject` → `rejected` (next GET produces a fresh one when possible).
+- `POST /demo/recommendation/:id/partner-approve` (no auth) → `active`; terms applied (my `daily_limit` for that partner,
+  and both shops un-paused for each other when `reciprocal`).
+
+### Referral rules (plain language)
+- `GET /merchant/rules` → `{"rules":[{"rule_id":"R9001","rule_text":"Don't send to other dessert shops","rule_json":{"block_categories":["dessert"]},"parsed_by":"seed"}]}`
+- `POST /merchant/rules` `{"text":"raat 9 baje ke baad sirf chai wale ko bhejo"}` →
+  `201 {"rule_id":"RL3f2a","rule_text":"...","rule_json":{"active_hours":[21,24],"allow_categories":["chai"]},"parsed_by":"llm","clarification":null}`
+  `parsed_by`: `llm | heuristic`. If the text can't be understood: `422 {"error":"unclear_rule","clarification":"Which shops should..."}`.
+  JSON keys (same as search service): `block_categories`, `allow_categories`, `max_distance_m`, `partner_open_after`, `active_hours`, `blocked_hours`, `accept_hours`.
+- `DELETE /merchant/rules/:rule_id` → `{"ok":true}`
+
+---
+## Misc
+- `GET /health` → `{"status":"ok","db":"ok","agent":"ok|down"}`
+- `GET /demo/personas` → `{"customers":[...],"merchants":[...]}`
+- `POST /demo/reset` → removes everything created live (payments, passes, sessions); seed data stays.

@@ -1,0 +1,75 @@
+{
+  "transition_summary": {
+    "n_pairs": 696099,
+    "pairs_same_merchant": 1977,
+    "gap_minutes_quantiles": {
+      "0.1": 11.8,
+      "0.25": 31.2,
+      "0.5": 69.3,
+      "0.75": 117.1,
+      "0.9": 152.5
+    },
+    "distance_m_quantiles": {
+      "0.1": 38133.0,
+      "0.25": 64302.0,
+      "0.5": 100724.0,
+      "0.75": 139771.0,
+      "0.9": 172926.0
+    },
+    "share_pairs_within_1km": 7.470201796008901e-05,
+    "share_pairs_within_5km": 0.0020744175756609333,
+    "gap_distance_spearman": -0.00021458469515753275,
+    "customer_home_to_merchant_m_quantiles": {
+      "0.1": 34986.0,
+      "0.25": 55319.0,
+      "0.5": 78217.0,
+      "0.75": 98510.0,
+      "0.9": 112819.0
+    },
+    "same_merchant_name_location_spread_m_median": 8437407.045322167,
+    "gap_histogram": {
+      "(-0.001, 15.0]": 87915,
+      "(15.0, 30.0]": 80194,
+      "(30.0, 60.0]": 140988,
+      "(60.0, 90.0]": 119601,
+      "(90.0, 120.0]": 102622,
+      "(120.0, 150.0]": 88177,
+      "(150.0, 180.0]": 76602
+    }
+  },
+  "source_notes": {
+    "coffee": {
+      "rows": 149116,
+      "unique_txn": 149116,
+      "date_min": "2023-01-01 07:06:11",
+      "date_max": "2023-06-30 20:57:19"
+    },
+    "bakery": {
+      "lines": 234005,
+      "tickets": 135679,
+      "date_min": "2021-01-02 08:38:00",
+      "date_max": "2022-09-30 18:56:00",
+      "neg_or_zero_dropped": 772
+    },
+    "upi": {
+      "rows": 29061,
+      "bad_ts": 0,
+      "date_min": "2021-01-01 18:35:00",
+      "date_max": "2025-11-30 21:42:00",
+      "days": 1677
+    },
+    "delivery": {
+      "rows_noncancelled": 969859,
+      "mumbai": 26981,
+      "timestamp_granularity": "date only"
+    },
+    "sparkov": {
+      "rows_nonfraud": 1842743,
+      "fraud_dropped": 9651,
+      "customers": 908,
+      "merchants": 693,
+      "date_min": "2019-01-01 00:00:18",
+      "date_max": "2020-12-31 23:59:34"
+    }
+  }
+}

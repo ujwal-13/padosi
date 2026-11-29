@@ -1,0 +1,19 @@
+services:
+  db:
+    build: ./docker          # pgvector/pgvector:pg17 + PostGIS, see docker/Dockerfile
+    image: padosi-postgis:17
+    container_name: padosi-postgis
+    environment:
+      POSTGRES_USER: padosi
+      POSTGRES_PASSWORD: padosi
+      POSTGRES_DB: padosi
+    ports:
+      - "5433:5432"   # 5432 is often taken by a local Postgres
+    volumes:
+      - padosi_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U padosi -d padosi"]
+      interval: 3s
+      retries: 20
+volumes:
+  padosi_pg:

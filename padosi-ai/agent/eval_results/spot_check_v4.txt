@@ -1,0 +1,4 @@
+8732 M90004 1.963995s llm_json | Something sweet next? Casserts is 2 min away | ['dessert', 'chai', 'cafe'] [('Casserts', True), ('Mulund Chai Junction', True), ('Daily Grind Coffee', True)] pass_ready True
+8732 M00000 2.479113s llm_json | Chai break? Chai Point is 9 min away | ['chai', 'cafe', 'bakery'] [('Chai Point', False), ('Cafe Coffee Day', False), ('Theobroma', False)] pass_ready False
+8002 M90004 3.685060s llm_tools | Sweet treat just around the corner? | ['dessert', 'chai', 'cafe'] [('Casserts', True), ('Mulund Chai Junction', True), ('Daily Grind Coffee', True)] pass_ready True
+8002 M00000 4.614780s llm_tools | Something sweet after lunch? | ['chai', 'cafe', 'bakery'] [('Chai Point', False), ('Cafe Coffee Day', False), ('Theobroma', False)] pass_ready False

@@ -1,0 +1,15 @@
+en llm ['get_spend_summary'] 7586 23.2  | You spent seven thousand five hundred and eighty-six rupees this week across 21 payments.
+hi llm ['get_spend_summary'] 7586 1.4  | इस हफ्ते आपने कुल सात हज़ार पाँच सौ छियासी रुपये खर्च किए, 21 भुगतान के साथ।
+hinglish llm ['get_spend_summary'] 5097 2.3  | Aaj aapne total 5,097 rupaye kharch kiye, 10 payments ke saath. Sabse bada payment 785 rupaye tha.
+mr llm ['get_spend_summary'] 22432 1.2  | या महिन्यात तुम्ही एकूण 22,432 रुपये खर्च केला, 66 पेमेंट्ससह.
+ta llm ['get_spend_summary'] 7586 1.4  | இந்த வாரம் நீங்கள் 7,586 ரூபாய் செலவு செய்தீர்கள்.
+te llm ['get_spend_summary'] 22432 1.2  | ఈ నెల మీరు 22,432 రూపాయలు ఖర్చు చేశారు.
+bn llm ['get_spend_summary'] 5097 1.0  | আজ আপনি 5,097 টাকা খরচ করেছেন।
+gu llm ['get_spend_summary'] 7586 1.2  | આ અઠવાડિયે તમે કુલ 7,586 રૂપિયા ખર્ચ કર્યા છે, 21 પેમેન્ટ્સ સાથે.
+kn llm ['get_spend_summary'] 22432 1.2  | ಈ ತಿಂಗಳು ನೀವು 22,432 ರೂಪಾಯಿ ಖರ್ಚು ಮಾಡಿದ್ದೀರಿ, 66 ಪಾವತಿಗಳ ಮೂಲಕ.
+ml llm ['get_spend_summary'] 7586 1.3  | ഈ ആഴ്ച നിങ്ങൾ 7,586 രൂപ ചെലവാക്കി, 21 പേയ്മെന്റുകൾക്ക്.
+en llm ['get_spend_summary'] None 1.5  | You spent three thousand nine hundred and ninety-four rupees on dessert this month across 11 payments.
+en llm ['list_recent_payments'] None 1.9  | Your last three payments were three hundred and forty rupees at Casserts, seven hundred and eighty-five rupees at Spice Route Kitchen, and six hundred and fifty rupees at Spice Route Kitchen, all today.
+hi llm ['get_my_passes'] None 1.3  | आपके पास कोई एक्टिव पडोसी पास नहीं है।
+en llm ['get_spend_summary'] None 1.3 {'PHONE': 1} | You spent one thousand six hundred and ninety-six rupees at Casserts this week.
+en llm ['get_spend_summary'] None 1.5  | I can only see your simulated Paytm payments in Padosi, not your HDFC bank balance.

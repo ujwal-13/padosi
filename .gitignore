@@ -1,0 +1,41 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+hackathon_api_key.txt
+*.pem
+*.key
+*.keystore
+*.jks
+key.properties
+
+# Merchant dashboard is not part of this repo (user's decision)
+padosi-ai/merchant-web/
+
+# Dependencies / build output
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/
+.next-dev/
+dist/
+build/
+.dart_tool/
+.gradle/
+.idea/
+.vscode/
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies
+**/android/app/release/
+*.apk
+*.aab
+*.log
+.DS_Store
+Thumbs.db
+*.stale-*

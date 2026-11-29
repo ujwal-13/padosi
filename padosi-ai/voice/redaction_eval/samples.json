@@ -1,0 +1,453 @@
+[
+ {
+  "lang": "en",
+  "text": "How much did I spend this week across all my payments?",
+  "entities": []
+ },
+ {
+  "lang": "en",
+  "text": "Show my last five payments",
+  "entities": []
+ },
+ {
+  "lang": "en",
+  "text": "How much did I spend at Casserts this month?",
+  "entities": []
+ },
+ {
+  "lang": "en",
+  "text": "My name is Rohan Deshmukh and my number is 98200 45671, what did I spend today?",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "Rohan Deshmukh"
+   },
+   {
+    "label": "PHONE",
+    "text": "98200 45671"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "Send the summary to priya.mehta@gmail.com",
+  "entities": [
+   {
+    "label": "EMAIL",
+    "text": "priya.mehta@gmail.com"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "I paid Ankit Sharma on ankit.sharma@okhdfcbank yesterday, how much was it?",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "Ankit Sharma"
+   },
+   {
+    "label": "UPI_ID",
+    "text": "ankit.sharma@okhdfcbank"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "My Aadhaar is 7260 1815 9082, is it linked?",
+  "entities": [
+   {
+    "label": "AADHAAR",
+    "text": "7260 1815 9082"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "My PAN is BQKPM4821L",
+  "entities": [
+   {
+    "label": "PAN",
+    "text": "BQKPM4821L"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "Card number 4246 2819 4821 9938 was charged twice",
+  "entities": [
+   {
+    "label": "CARD",
+    "text": "4246 2819 4821 9938"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "My account number is 50100234567812 with IFSC HDFC0001234",
+  "entities": [
+   {
+    "label": "ACCOUNT",
+    "text": "50100234567812"
+   },
+   {
+    "label": "IFSC",
+    "text": "HDFC0001234"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "Call me on +91 91234 56789 if something is wrong",
+  "entities": [
+   {
+    "label": "PHONE",
+    "text": "+91 91234 56789"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "my number is nine eight two zero zero one two three four five",
+  "entities": [
+   {
+    "label": "NUMBER",
+    "text": "nine eight two zero zero one two three four five"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "Did Meera Iyer pay me back the 500 rupees?",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "Meera Iyer"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "I live at 14 Hill Road, Bandra West, pincode 400050",
+  "entities": [
+   {
+    "label": "ADDRESS",
+    "text": "14 Hill Road"
+   },
+   {
+    "label": "ADDRESS",
+    "text": "400050"
+   }
+  ]
+ },
+ {
+  "lang": "en",
+  "text": "How much did I spend on dessert last week?",
+  "entities": []
+ },
+ {
+  "lang": "en",
+  "text": "Which shop did I spend the most at in November?",
+  "entities": []
+ },
+ {
+  "lang": "hinglish",
+  "text": "Is hafte maine kitna kharch kiya?",
+  "entities": []
+ },
+ {
+  "lang": "hinglish",
+  "text": "Mera naam Suresh Patil hai, mera number 9867012345 hai",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "Suresh Patil"
+   },
+   {
+    "label": "PHONE",
+    "text": "9867012345"
+   }
+  ]
+ },
+ {
+  "lang": "hinglish",
+  "text": "Kal Vikram ko suresh99@ybl pe 300 bheje the, total kitna hua?",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "Vikram"
+   },
+   {
+    "label": "UPI_ID",
+    "text": "suresh99@ybl"
+   }
+  ]
+ },
+ {
+  "lang": "hinglish",
+  "text": "mera aadhaar 5016 6131 8603 hai",
+  "entities": [
+   {
+    "label": "AADHAAR",
+    "text": "5016 6131 8603"
+   }
+  ]
+ },
+ {
+  "lang": "hinglish",
+  "text": "mera number nau aath do shunya ek do teen chaar paanch chhe hai",
+  "entities": [
+   {
+    "label": "NUMBER",
+    "text": "nau aath do shunya ek do teen chaar paanch chhe"
+   }
+  ]
+ },
+ {
+  "lang": "hinglish",
+  "text": "Casserts pe is mahine kitna gaya?",
+  "entities": []
+ },
+ {
+  "lang": "hinglish",
+  "text": "Pooja Nair ke saath dinner pe kitna kharcha hua?",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "Pooja Nair"
+   }
+  ]
+ },
+ {
+  "lang": "hi",
+  "text": "मैंने इस हफ्ते कितना खर्च किया?",
+  "entities": []
+ },
+ {
+  "lang": "hi",
+  "text": "मेरा नाम राहुल वर्मा है और मेरा नंबर 98765 43210 है",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "राहुल वर्मा"
+   },
+   {
+    "label": "PHONE",
+    "text": "98765 43210"
+   }
+  ]
+ },
+ {
+  "lang": "hi",
+  "text": "मेरा आधार नंबर 3390 9960 3089 है",
+  "entities": [
+   {
+    "label": "AADHAAR",
+    "text": "3390 9960 3089"
+   }
+  ]
+ },
+ {
+  "lang": "hi",
+  "text": "मेरा खाता नंबर ३२१०९८७६५४३२ है",
+  "entities": [
+   {
+    "label": "ACCOUNT",
+    "text": "३२१०९८७६५४३२"
+   }
+  ]
+ },
+ {
+  "lang": "hi",
+  "text": "अनीता शर्मा को कल कितने पैसे भेजे?",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "अनीता शर्मा"
+   }
+  ]
+ },
+ {
+  "lang": "hi",
+  "text": "मेरा यूपीआई आईडी anita.s@paytm है",
+  "entities": [
+   {
+    "label": "UPI_ID",
+    "text": "anita.s@paytm"
+   }
+  ]
+ },
+ {
+  "lang": "hi",
+  "text": "मेरे पिछले पांच पेमेंट दिखाओ",
+  "entities": []
+ },
+ {
+  "lang": "hi",
+  "text": "मेरा नंबर नौ आठ सात छह पांच चार तीन दो एक शून्य है",
+  "entities": [
+   {
+    "label": "NUMBER",
+    "text": "नौ आठ सात छह पांच चार तीन दो एक शून्य"
+   }
+  ]
+ },
+ {
+  "lang": "hi",
+  "text": "इस महीने मिठाई पर कितना खर्च हुआ?",
+  "entities": []
+ },
+ {
+  "lang": "mr",
+  "text": "या आठवड्यात मी किती खर्च केला?",
+  "entities": []
+ },
+ {
+  "lang": "mr",
+  "text": "माझं नाव सचिन कुलकर्णी आहे, माझा नंबर 9822012345",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "सचिन कुलकर्णी"
+   },
+   {
+    "label": "PHONE",
+    "text": "9822012345"
+   }
+  ]
+ },
+ {
+  "lang": "mr",
+  "text": "माझा पॅन ABCPK1234D आहे",
+  "entities": [
+   {
+    "label": "PAN",
+    "text": "ABCPK1234D"
+   }
+  ]
+ },
+ {
+  "lang": "ta",
+  "text": "இந்த வாரம் நான் எவ்வளவு செலவு செய்தேன்?",
+  "entities": []
+ },
+ {
+  "lang": "ta",
+  "text": "என் பெயர் கார்த்திக் ராஜா, என் எண் 9443012345",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "கார்த்திக் ராஜா"
+   },
+   {
+    "label": "PHONE",
+    "text": "9443012345"
+   }
+  ]
+ },
+ {
+  "lang": "ta",
+  "text": "karthik.r@oksbi க்கு எவ்வளவு அனுப்பினேன்?",
+  "entities": [
+   {
+    "label": "UPI_ID",
+    "text": "karthik.r@oksbi"
+   }
+  ]
+ },
+ {
+  "lang": "te",
+  "text": "ఈ వారం నేను ఎంత ఖర్చు చేశాను?",
+  "entities": []
+ },
+ {
+  "lang": "te",
+  "text": "నా పేరు శ్రీనివాస్ రెడ్డి, నా నంబర్ 9848012345",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "శ్రీనివాస్ రెడ్డి"
+   },
+   {
+    "label": "PHONE",
+    "text": "9848012345"
+   }
+  ]
+ },
+ {
+  "lang": "bn",
+  "text": "এই সপ্তাহে আমি কত খরচ করেছি?",
+  "entities": []
+ },
+ {
+  "lang": "bn",
+  "text": "আমার নাম সৌরভ গাঙ্গুলী, আমার ফোন নম্বর 9830012345",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "সৌরভ গাঙ্গুলী"
+   },
+   {
+    "label": "PHONE",
+    "text": "9830012345"
+   }
+  ]
+ },
+ {
+  "lang": "gu",
+  "text": "આ અઠવાડિયે મેં કેટલો ખર્ચ કર્યો?",
+  "entities": []
+ },
+ {
+  "lang": "gu",
+  "text": "મારું નામ હાર્દિક પટેલ છે, મારો નંબર 9825012345 છે",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "હાર્દિક પટેલ"
+   },
+   {
+    "label": "PHONE",
+    "text": "9825012345"
+   }
+  ]
+ },
+ {
+  "lang": "kn",
+  "text": "ಈ ವಾರ ನಾನು ಎಷ್ಟು ಖರ್ಚು ಮಾಡಿದೆ?",
+  "entities": []
+ },
+ {
+  "lang": "kn",
+  "text": "ನನ್ನ ಹೆಸರು ರಮೇಶ್ ಗೌಡ, ನನ್ನ ಕಾರ್ಡ್ 4518 1909 3786 5794",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "ರಮೇಶ್ ಗೌಡ"
+   },
+   {
+    "label": "CARD",
+    "text": "4518 1909 3786 5794"
+   }
+  ]
+ },
+ {
+  "lang": "ml",
+  "text": "ഈ ആഴ്ച ഞാൻ എത്ര ചെലവാക്കി?",
+  "entities": []
+ },
+ {
+  "lang": "ml",
+  "text": "എന്റെ പേര് അനൂപ് മേനോൻ, എന്റെ നമ്പർ 9447012345",
+  "entities": [
+   {
+    "label": "NAME",
+    "text": "അനൂപ് മേനോൻ"
+   },
+   {
+    "label": "PHONE",
+    "text": "9447012345"
+   }
+  ]
+ }
+]

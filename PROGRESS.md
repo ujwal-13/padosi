@@ -1,0 +1,270 @@
+# Padosi — Progress
+
+Live status. **Rules for every session:**
+1. Edit **only your own section** below, using small Edit calls. Never rewrite the whole file, because other sessions edit it at the same time.
+2. Update it when you start a task, when you finish one, and whenever you get blocked.
+3. Put evidence on every ✅: a command plus its output, a URL, a screenshot path, or numbers. Don't mark something ✅ until you've seen it work.
+4. Keep the format: **Done / Doing now / Next / Blocked / Evidence**, plus a "Last updated" timestamp (IST).
+5. If the plan in ROADMAP.md should change, write it under "Proposals for the roadmap" at the bottom.
+
+Status key: ✅ done and verified · 🟡 in progress · ⬜ not started · ⛔ blocked
+
+---
+
+## Live services (last checked by coordinator: 2026-11-29 13:47 IST, `.\start-all.ps1 -Status`)
+
+| Service | Port | Health |
+|---|---|---|
+| Postgres/PostGIS (docker `padosi-postgis`) | 5433 | ✅ healthy (was down 13:30–13:45: Docker Desktop had crashed, now fixed) |
+| Search (Qdrant Cloud) | 8001 | ✅ 200 |
+| LLM agent | 8002 | ✅ 200 (Nemotron 3.5 Super) |
+| Node.js backend | 3000 | ✅ `{"status":"ok","db":"ok","agent":"ok"}` |
+| Next.js dashboard | 3100 | ✅ 200 |
+
+---
+
+## Coordinator — Padosi hackathon dataset search
+_Last updated: 2026-11-29 13:48 IST (coordinator: "Project roadmap progress")_
+- **Done:** ✅ datasets and seed data · ✅ started all sub-sessions · ✅ passed on the pitch-deck rules · ✅ ROADMAP.md / PROGRESS.md
+  - ✅ 13:30: the earlier sessions (app, agent, search, merchant-web, coordinator) all stopped at the usage limit. New sessions continue three of them, each pointed at its predecessor's transcript: padosi-merchant-web (live mutations), padosi-app (phone tap-through), padosi-agent (headline + latency tail). Search and backend have no open work.
+  - ✅ **One-command start:** `start-all.ps1` at the repo root. It starts Docker Desktop if needed and Postgres (`compose up --wait`), opens a window per service only when its port is free, waits for health (it treats the backend's `"degraded"` as not ready), then calls `POST /demo/reset` (with a JSON body and 3 retries).
+  - ✅ **Demo runbook:** `README-DEMO.md`: the 8-step script, credits (OSM, Kaggle Zomato/Swiggy, "payments simulated"), decisions, troubleshooting
+  - ✅ **Dashboard chosen:** Next.js (`merchant-web`). The HTML prototype stays as reference only.
+  - ✅ Fixed Docker Desktop, which wouldn't start (stale AF_UNIX socket files `Docker\run\dockerInference`, `docker-secrets-engine\engine.sock` that can't be deleted, Error 1920). Renamed those folders to `*.stale-*`; delete them after the next Windows restart.
+- **Doing now:** waiting on the three sessions
+- **Next:** pitch deck with the real eval numbers and screenshots (after app/agent finish) · backup demo video
+- **Unverified:** a cold start of `start-all.ps1` with services stopped (only tested with all four running and Postgres starting). Passes stay pilot-only (the backend's recommended default) unless the user says otherwise.
+- **Evidence:** `.\start-all.ps1` (13:46) → postgres Healthy · search/agent/backend/merchant-web ok · `demo data reset: {"ok":true,"demo":{"merchants":7,"customers":160,"transactions":12374,"passes":834}}` · exit 0
+
+## padosi-search — Search + Qdrant (`padosi-ai/search/`)
+_Last updated: 2026-11-29 13:22 IST (by padosi-search)_
+- **Done:**
+  - ✅ Search API on :8001, on **Qdrant Cloud**: 4,069 points (4,062 seed + 7 Mulund demo)
+    - Endpoints: `/search`, `/categories/next`, `/merchant/{id}`, `/health`, `/tool-schema`
+  - ✅ CONTRACT.md **v1.3.2** (changelog v1 → v1.3.2):
+    - category chip, `enrolled_only`, `exclude_merchant_ids`, `open_only`
+    - all 7 rule_json keys enforced
+    - busy/quiet `fit_now`
+    - `arrive_in_min`
+  - ✅ **City-wide:** all 4,069 merchants return results, not just the 3 lanes. Non-lane merchants get:
+    - category busyness curves
+    - on-the-fly partner pairs (build_seed.py formula)
+    - default category perks
+    - Off-pattern categories (restaurant → bar) are down-ranked ×0.75.
+  - ✅ **Data enrichment** (`enrich.py`) from the dataset's unused raw files:
+    - Localities missing 1,450 → 23 (nearest merchant ≤ 800 m)
+    - Cuisines, ratings and veg flag from Zomato Mumbai and Swiggy, accepted only when the area matches the real location
+    - Review snippets in the embedding text 109 → 150
+    - I spot-checked 10 enriched rows against their coordinates: 10/10 correct. I found and fixed one wrong name-only match (Andheri shop "Public" had been placed in Kalyan).
+  - ✅ **Chips never empty in sparse areas:** BKC M00000 had 0 chips (only bars and restaurants within 500 m). It now widens to 1 km: chai/cafe/bakery, with `radius_m` on each chip.
+  - ✅ Mulund demo shops M90001–M90007 mirrored from backend `demoSeed.ts`, with Casserts' peak at 16:00 on both sides
+  - ✅ **Agent end to end** (13:00 IST, real LLM):
+    - Spice Route @21:00 → **Casserts** first
+    - Powai (city-wide) → Sweet Bengal, Chaayos
+    - Bandra dessert chip → Birdy's, Bombay Sweet Shop
+    - The backend has since verified the same through its own flow.
+  - ✅ **Invariant audit** (`audit_invariants.py`): 300 random requests independently re-checked against the seed data. **0 violations.**
+  - ✅ Smoke test **19/19**
+  - ✅ Startup warm-up: the first request after a restart takes 0.48 s (was 2.6 s)
+  - ✅ Zero-downtime re-ingest: versioned collection + atomic alias swap (`ingest.py`). Added after my 12:50 re-ingest emptied the live collection for ~20 min.
+  - ✅ `start.ps1` one-command start (`-Local` for Docker Qdrant, `-Ingest` to re-ingest)
+- **Doing now:** 🟡 syncing the local Docker Qdrant (fallback copy) using the new alias ingest
+- **Next:** —
+- **Blocked:** —
+- **Unverified:**
+  - The agent doesn't pass a chip's `radius_m` to /search yet. Until it does, BKC-like sparse areas still return 0 agent candidates. Asked padosi-agent.
+  - The alias swap has not run against **Qdrant Cloud** yet. It runs locally first (in progress).
+  - Partners outside the lanes use simulated signals (category busyness curves, computed pairs, default perks). They are plausible but not real per-merchant data.
+- **Evidence** (full output in `padosi-ai/search/evidence/`):
+  - `curl localhost:8001/health` → `{"status":"ok","qdrant_host":"7627587f-….aws.cloud.qdrant.io","points":4069}`
+  - `python smoke_test.py` → **19 PASS, 0 FAIL**, exit 0 (`smoke_test.txt`)
+  - `python audit_invariants.py` (`audit_invariants.txt`):
+    - requests=300 (78 rule merchants, 60 lane, 162 city-wide), results=1,269, checks=10,493
+    - paused_checks=4, exclude_checks=20
+    - **VIOLATIONS: 0**
+    - p50 262 ms / p95 314 ms
+  - Agent `/suggest` end to end (`agent_e2e.txt`):
+    - M90004 → Casserts "2.4 min walk, nearly empty, free topping on any sundae" (20.8 s)
+    - M00012 Powai → Sweet Bengal (28.1 s)
+    - M00096 dessert chip → Birdy's (38.9 s)
+  - Enrichment (`enrichment_samples.txt`):
+    - Sandwizzaa → locality "Pali Hill, Bandra West", rating 4.6, veg=True, and ranks #1 for "pure veg vegetarian snacks"
+    - Powai results now show locality "Galleria Shopping Centre, Powai"
+  - BKC chips: `/categories/next?merchant_id=M00000` → chai Chai Point 660 m, cafe Cafe Coffee Day 749 m, bakery Theobroma 716 m (`radius_m` 1000)
+  - City-wide `/search` top 3, Mon 13:00 (`citywide_samples.txt`):
+    - Powai → Sweet Bengal / Maarwadi
+    - Khar → Budapest Bakehouse
+    - Fort → Bachelorr's
+    - Vashi → Mad Over Donuts
+
+## padosi-agent — LLM agent (`padosi-ai/agent/`)
+_Last updated: 2026-11-29 14:00 IST (agent session)_
+- ✅ **v4 live on :8002** (14:00 IST): the user stopped the old admin process. Restarted from `padosi-aigent`; `/health` 200, search url `http://127.0.0.1:8001`. Live check: M90004 @21:00 → Casserts first (pass_ready true), 3.8 s. BKC M00000 @13:00 → "Chai break? Chai Point is 9 min away", pass_ready false (non-pilot), 3.7 s. Log: `padosi-ai/agent/eval_results/agent_8002.log`
+- ✅ 13:50 **v4 latency + headline fix** (verified on a test instance at :8732, code in `padosi-ai/agent/`; API shape unchanged; pass_ready still pilot-only):
+  - Where the tail came from (profiled per call): (1) on Windows, `localhost:8001` tries `::1` first, so every **new** connection costs ~2–3 s (`httpx` to localhost 2.6–3.2 s vs 127.0.0.1 0.5 s). This caused the cold first request (7.9 s on BKC) and the parallel-search spikes. (2) The LLM called `search_nearby` on almost every tap even with no customer query, so 2 LLM calls (≈1–2.5 s each). (3) Paid merchant, history and /categories/next were fetched one after another. /categories/next itself now takes 0.25–0.96 s, so it is no longer the bottleneck.
+  - Fixes: `SEARCH_URL=http://127.0.0.1:8001`; tools only when the customer typed a `user_query` (otherwise ONE JSON-mode LLM call, `meta.source=llm_json`); merchant + history + chips fetched in parallel, per-chip searches in parallel; TTL cache for /categories/next (120 s) and /merchant (30 s); total LLM budget per request `LLM_BUDGET_S=3.5` (was 12 s), over budget → same ranking with template copy; `LLM_MAX_TOKENS=800`; startup warms the search connection and history
+  - Headline guard: the headline must talk about the **first card's** category (food words per category; names are ignored, so "Elementaria Bakery Cafe" doesn't count). It also may not contain a perk/discount, anything negative, or "next door" for a walk of 2 min or more; otherwise it becomes the template. BKC M00000 @13:00: "Something sweet after lunch?" → **"Chai break? Chai Point is 9 min away"**
+  - Also fixed a crash (HTTP 500): swapping "0 min walk" → "right next door" could push a reason past the 140-char limit; reasons are now capped
+  - Spot check (v4 code): M90004 @21:00 → **Casserts** first (pass_ready true), Mulund Chai Junction, Daily Grind Coffee, 1.96 s. BKC: pass_ready false (non-pilot), 2.5 s. `padosi-ai/agent/eval_results/spot_check_v4.txt` (also has the old :8002 answers for comparison)
+- **Done:**
+  - ✅ 7 pitch-deck items: chips, chosen_category, exclude, pilot partners first, owner rules echoed, perk guard, pass_ready
+  - ✅ Stub and http modes
+  - ✅ v2 eval with the real LLM (Inkling-2-Mini, 30 cases / 60 req, before search v1.1+). 0 unsafe suggestions:
+    - chip offered 97%
+    - match top pick = historical partner 86.7%
+    - p50 7.6 s
+  - ✅ v3 pipeline "search gathers → LLM judges → fuse":
+    - chips from /categories/next
+    - arrival-aware candidates (search v1.2 `arrive_in_min`)
+    - customer history (leak-free)
+    - pilot partners ranked first (search v1.3 went city-wide)
+    - copy guard against scores and negatives
+    - pass_ready only for pilot partners (backend told)
+  - ✅ v3 eval, no LLM (`LLM_TOOL_MODE=off`, http :8001 v1.3, 30 cases / 60 req): see the table below
+  - ✅ LLM switched to **Nemotron 3.5 Super** (`nvdia/nvidia/nemotron-3.5-super-vl-120b-a12b` @ ai.siddh.dpdns.org) with thinking off (`LLM_EXTRA_BODY={"chat_template_kwargs":{"enable_thinking":false}}`): one call 6.3 s → 0.7 s
+  - ✅ v3 eval with Nemotron, full index, 30 cases / 60 req: see the table below
+  - ✅ Fixed after the backend smoke runs: LLM hard budget (8 s per call, 12 s per request, no retries); BKC M00000 had 0 candidates → falls back to the best available categories; the copy guard now rewrites a wrong perk, "0 min walk" and a leading name
+- **Doing now:** —
+- **Next:** — (v4 live; ~~p95 6.2 s / max 16.4 s~~ fixed: p95 3.2 s in the eval)
+- **Note for padosi-backend / app (not my folders):** if anything calls `http://localhost:8002` or `:8001` from Python/.NET on this Windows machine, a new connection can pay the same ~2 s `::1` penalty. Using `127.0.0.1` avoids it. Node/Dart may behave differently; worth a one-line check.
+- ✅ 13:25 search v1.3.2 chip `radius_m` wired: BKC M00000 → Chai Point 660 m / CCD 749 m / Theobroma 716 m (no-LLM run). Its /categories/next takes about 7 s (search side; padosi-search told); M00096 takes 0.55 s total
+- **Blocked:** — (the Qdrant re-ingest finished; 4069 points at 12:52)
+- **Unverified:**
+  - agent → backend → app end-to-end with Nemotron (the backend owns that call)
+  - 1/60 requests got a 503 because search :8001 was briefly unreachable (WinError 10061) during the run
+- **Evidence:** `padosi-ai/agent/eval_results/run_nemotron_v3.log` and the matching `eval_http_auto_*nemotron*.json`; `run_off_v3.log` (no-LLM baseline)
+
+| Nemotron eval, 30 cases / 60 req, http :8001 | v3 (before, 13:20) | **v4 (after, 13:48)** |
+|---|---|---|
+| latency p50 / p95 / max | 3.2 / 6.2 / 16.4 s | **1.6 / 3.2 / 3.8 s** |
+| LLM calls per tap | ~2 (tool round trip) | 1 (tools only for a typed query) |
+| answered by the LLM | 57/60 | 57/60 (3 over the 3.5 s budget → template copy) |
+| HTTP errors | 1 (search 503) | 0 |
+| hallucinated / closed / not enrolled / rule broken / invented perk | 0 / 0 / 0 / 0 / 0 % (158) | **0 / 0 / 0 / 0 / 0 %** (161) |
+| perk wording mismatch | – | 0.6% (1 non-pilot generic perk, same as the no-LLM run) |
+| LLM picks dropped as hallucinated | 0% | 0% |
+| copy guard rewrites (reasons + headlines) | 10 | 25 (now also headlines) |
+| headline about another category than card 1 | e.g. BKC "something sweet" over chai | 0/30 |
+| Choose: chip offered / top card = chip tapped / hist. partner in 3 | 86.7 / 66.7 / 80 % | 90 / 70 / 83.3 % |
+| Match: top pick = hist. partner / in the 3 | 83.3 / 93.3 % | 83.3 / 93.3 % |
+
+v4 evidence: `padosi-ai/agent/eval_results/run_nemotron_v4.log`, `eval_results/v4/eval_http_auto_nvdia-nvidia-nemotron-3.5-super-vl-120b-a12b.json`. The v3 files are unchanged.
+
+| v3 eval (search v1.3, full index) | Nemotron (LLM) | no LLM (fallback) |
+|---|---|---|
+| answered by the LLM itself | 57/60 (2 fallback, 1 search 503) | – |
+| hallucinated / closed / rule broken / invented perk | 0 / 0 / 0 / 0 % (158) | 0 / 0 / 0 / 0 % (161) |
+| LLM picks dropped as hallucinated (before guards) | 0% | – |
+| reasons rewritten by the copy guard | 10 | – |
+| Choose: chip offered | 86.7% | 90% |
+| Choose: top card = chip tapped | 66.7% | 70% |
+| Choose: historical partner in the 3 | 80% | 83% |
+| Match: top pick = historical partner | 83.3% | 83.3% |
+| Match: historical partner in the 3 | 93.3% | 93.3% |
+| latency p50 / p95 / max | 3.2 / 6.2 / 16.4 s | 0.45 / 0.78 / 3.6 s |
+
+| older: v3 eval, no LLM, search v1.3 (before the re-ingest) | result |
+|---|---|
+| hallucinated / closed / rule broken / invented perk | 0 / 0 / 0 / 0 % (161 suggestions) |
+| generic-perk wording mismatch | 0.6% (1 non-pilot bakery) |
+| Choose: chip offered / top card = chip tapped / historical partner in 3 | 90% / 70% / 83% |
+| Match: top pick = historical partner / in the 3 / empty (closing ≤15 min after arrival) | 83% / 93% / 2 |
+| latency p50 / p95 | 0.40 s / 1.0 s |
+
+## padosi-backend — Node.js API (`padosi-ai/backend/`)
+_Last updated: 2026-11-29 13:40 IST (padosi-backend)_
+- **Done:**
+  - ✅ API.md **v1.2**, final and additive since v1.0. Postgres+PostGIS in Docker `padosi-postgis` on :5433, holding the full seed (562k txns) plus Casserts demo data.
+  - ✅ End-to-end smoke test passes against the **live agent** on both lanes; output below.
+  - ✅ All payments (Mulund included) go to the agent. The local PostGIS pick runs only on agent error, a reply over 40 s, or an empty answer.
+  - ✅ Only pilot partners (seed `enrolled`, i.e. `pass_ready: true`) get a pass. Others are shown with a default perk `PDEF-<category>` and `409 not_pass_ready`.
+  - ✅ Casserts busy peak moved to 16:00 (Spice Route → Casserts at 21:00 now ranks Casserts first)
+  - ✅ The backend handles search's 1 km chips: it looks up candidates within 1 km (lat/lon, rules and perks for the agent's 1 km picks), while orb stages still count 500 m. The local fallback skips same-category and non-next-step rivals and widens to 1 km only when 500 m is empty.
+- **Doing now:** —
+- **Next:** ⬜ one-command start (backend side: `npm run setup && npm run dev`) for the coordinator's script
+- **Blocked:** ⛔ user decision needed: should non-pilot shops (not seed-enrolled, default PDEF perk) get one-time passes? The backend switch `PASSES_PILOT_ONLY` defaults to `true` (no pass). padosi-search asked the agent to set `pass_ready:true` for them; I asked the agent to hold until the user decides.
+- **Evidence:**
+  - 13:35, M00000 (BKC) via backend → source=agent, llm_tools, 7.2 s. Suggestions: M00661 Chai Point 660 m (PDEF-chai), M02625 Cafe Coffee Day 749 m (PDEF-cafe), M00215 Theobroma 716 m (PDEF-bakery), all `pass_ready:false`. No rivals anymore. `POST /passes` → `409 not_pass_ready` (pilot-only).
+  - `cd padosi-ai\backend; npm run smoke -- --casserts` (13:05 IST) → **ALL PASSED in 67.9s**. Excerpt:
+    ```
+    1. Pay ₹420 at M90004 as C900002          PASS payment TLE12DCA50 SUCCESS
+    2. stages: finding_nearby 2.9s → checking_open 3.6s → picking_perk 4.3s
+       [29.8s] result source=agent latency=25447ms headline="Sweet finish and a chai break, right after lunch?"
+       - M90001 Casserts (dessert, 2.4 min) perk="Free topping on any sundae"
+       - M90002 Mulund Chai Junction (chai, 2.9 min) · M90005 Daily Grind Coffee (cafe, 3.9 min)
+    3. PASS pass PL81AF5CFD code=PDS-FD364A · second pick → 409 pass_already_issued · claim alone: purchases unchanged
+    4. PASS FAILED payment → no redemption
+    5. PASS redeemed PL81AF5CFD via TL68D33A00 · reuse → pass_redeemed
+    6. PASS M90001 "sent to my shop" purchases 6 → 7, sales +₹380 · M90004 "sent to neighbours" 0 → 1
+       PASS money.sales ₹2515 = sum of 7 txns · commission_paid ₹125.75 · commission_earned ₹3.9 · fees ₹35 (all = txn sums)
+    7. PASS M90001 paused M90004 → 409 partner_paused · daily_limit 0 → 409 daily_limit_reached · reset → pass PDS-71F52D
+    ```
+  - `npm run smoke` (bandra_west, M00096 → M03044 Birdy's Bakery) → **ALL PASSED in 47.5s**, source=agent, latency 17.1 s. M03044 purchases 0 → 1, M00096 sent 0 → 1, money ₹380 / ₹19 / ₹5.
+  - City-wide, non-pilot M00000 (BKC), 13:10: the agent returned nothing, so the local fallback suggested M01062 O22 - Trident (`pass_ready:false`, PDEF-restaurant). `POST /passes` → `409 not_pass_ready`.
+  - 13:20 re-check of M00000: source=agent (llm_tools), and it **still suggests rivals** O22 Bar Lounge (bar) and O22 - Trident / Maya - Trident (restaurant), all `pass_ready:false`. The agent isn't passing search's 1 km chip `radius_m` yet. Reported to padosi-search; it's an agent-side fix.
+  - `npm run smoke -- --casserts` (13:22) → **ALL PASSED in 19.4s**, source=agent, latency 5.2 s, Casserts first. A run just before it fell back locally after 0.9 s while the agent was briefly unreachable; the fallback worked.
+- **Unverified:** latency under load (live agent took 17–37 s per call, and one call hit the 40 s fallback); two phones redeeming the same pass at the same moment (the row lock is in place but untested); recommendations for lane merchants other than Casserts.
+
+## padosi-app — Flutter app (`padosi-ai/app/`)
+_Last updated: 2026-11-29 15:02 IST_
+- **Done:**
+  - ✅ 15:00: the bottom bar is hidden during payment (amount → paid → suggestions → pass → redeem), like Paytm. Android back steps back inside the flow. Screenshot `screenshots/scan2/n01-amount-no-nav.png`.
+  - ✅ "Can't reach Padosi" after the user's scan: the phone's USB link dropped (adb `offline`, then `unauthorized`), which removes `adb reverse`, so localhost:3000 was gone. It's back now. The app now re-checks the backend on any network error and also tries `PADOSI_API_FALLBACK` (built with `http://10.2.30.102:3000`, the laptop Wi-Fi). ⚠️ The Wi-Fi path is unverified: the phone (10.2.30.110) can't ping the laptop, so this network probably isolates clients. USB stays the demo path.
+  - ℹ️ Shared folder: padosi-voice is also editing `padosi-ai/app` (lib/features/voice, flutter_webrtc → APK 105 MB). I asked it to coordinate installs.
+  - ✅ **14:45: Pay works like Paytm (user's request): scan a QR or search, then type the amount.** No fixed shop list and no fixed amounts. Pay → "Scan QR to pay" (mobile_scanner camera) **or** "find the shop" (city-wide `GET /merchants?q=`) → keypad amount → pay. Redeeming: "Scan Casserts QR to pay" (checks the QR is the pass's shop) or "Can't scan? Pay Casserts here" → keypad amount. A Padosi shop QR is `padosi://pay?m=<merchant_id>`. It also opens from the phone's own camera (Android intent filter + iOS URL scheme), cold or warm. A plain UPI QR is matched by its `pn` name or an `M…` id in `tn`/`tr`. Unit tests for the parser: 6/6 tests pass, `flutter analyze` is clean.
+  - ✅ Seen on the phone (14:32–14:45): search "spice" → Spice Route Kitchen → typed ₹785 → paid → Dessert → Casserts pass PDS-EA2BC6 → "Can't scan?" → typed ₹340 → Visit confirmed. Backend: `GET /passes/PDS-EA2BC6` = redeemed, `redeemed_amount_inr` 340. Deep link `adb shell am start -d "padosi://pay?m=M90004"` from a cold start → splash → "Paying Spice Route Kitchen". Camera denied → "Camera access is off, search by name instead". Screenshots: `padosi-ai/app/screenshots/scan/s01…s16`.
+  - ✅ Demo QR sheet for the 7 Mulund shops (inline SVG, prints, no network): `padosi-ai/app/demo-qr/shop-qr-codes.html`, generated by `dart run tool/shop_qr_svg.dart`.
+  - ⚠️ Not yet: a real camera scan of a printed QR (the camera permission is granted on the phone, but nobody has pointed it at the sheet yet).
+  - ✅ **14:15: the app is now customer-only (user's request).** Nav is Home · Pay · My passes. Removed: Dashboard, My shop / partners / recommendation / rules, the "Ask Padosi" assistant (chat + voice), the speech/TTS packages and the mic permission (Android + iOS), and the shop-owner option at registration. The merchant side lives in `merchant-web`. The removed code is archived in `padosi-ai/app/archive/merchant-assistant-2026-11-29.zip`. New: customer Home (Pay a shop, passes ready to use, how it works) and My passes (`GET /me/passes`: ready / used / expired; tap a ready pass → QR → pay there to redeem). `flutter analyze` → No issues, 2/2 tests pass.
+  - ✅ Seen on the phone (14:12–14:13, release APK): Home → Pay ₹650 at Spice Route → Dessert → orbs → Casserts → pass PDS-751F04 → **Passes tab** (1 ready + history: used PDS-FD26D3 "paid ₹260", 2 expired) → tap the pass → QR → Pay ₹260 at Casserts → "Visit confirmed". Screenshots: `padosi-ai/app/screenshots/customer/c01…c08`.
+  - ℹ️ Real model? Next-stop suggestions: yes. Backend `source: agent`, `agent_mode: llm_json`, 2–6 s (agent LLM `nemotron-3.5-super-vl-120b` via `ai.siddh.dpdns.org`). In the 14:13 phone run the app showed "Picked without the AI this time" because the agent on :8002 restarted at 14:13:07 (its log starts then), so the backend used its local pick. Two curl replays right after came back `agent`. The removed in-app assistant used fixed rules, not an LLM.
+  - ✅ **Redesign verified on the real phone** (M2004J19PI, Android 11, release APK built 13:55, live backend over `adb reverse tcp:3000 tcp:3000`). Driven with adb, in order: splash → login (OTP demo) → Dashboard (live) → Pay at Spice Route ₹650 → Next stop? → Dessert → orbs with live stages → Casserts "Best fit" → pass **PDS-FD26D3** with QR → Pay ₹260 at Casserts → "Visit confirmed" → My shop (week + Today) → Assistant (typed question)
+  - ✅ Both owners see the visit (backend at 13:58): Casserts today `sent_to_me` went from 7/4/₹1,486 to **8/5/₹1,746**, Spice Route today `sent_by_me` = 1/1/₹260, and `GET /passes/PDS-FD26D3` = redeemed. The phone's My shop "Today" shows the same 8 / 5 / ₹1,746 and "Spice Route Kitchen sent you 1 pass holder. 1 bought". Week view 92/45/₹15,058 and 28/13 matches `/merchant/summary?period=week`. The assistant's "Spice Route… 32 sent, 20 bought (63%), ₹6,911" matches `by_partner`.
+  - ✅ Fallback on the phone: non-pilot suggestions (Morbiwala, Kothari Niwas, `pass_ready:false`) now show "Not on Padosi yet · no pass, just a tip" and can't be tapped. If `POST /passes` returns `409 not_pass_ready`, that shop is dropped and the rest stay ("…isn't a Padosi partner yet"). Before the fix this was a generic "That didn't go through" with a no-Wi-Fi icon and a useless "Try again" (screenshot `…-BEFORE-fix.png`).
+  - ✅ Bugs fixed today: splash content was left of centre (Column shrink-wrap); launch window was black in night mode (night theme now light, `forceDarkAllowed=false`); hero stats misaligned when a label wraps; demo owner was "Casserts Owner", so the greeting read "Good afternoon, Casserts" (now "Priya Mehta"); **Android default base URL was `10.0.2.2` (emulator only)**, so a fresh install on the phone fell back to sample data. Now `localhost:3000` (works through `adb reverse`); one failed health probe no longer locks the session to sample data (health timeout 8 s, re-probes every 10 s in Auto mode). `flutter analyze` → No issues found.
+  - ✅ Rest of the redesign seen on the phone (14:00): Account settings (profile, voice-assistant settings, notifications, Connection = Live, log out), **dark theme** (Dashboard, My shop, Account; then switched back to Light), log out → **registration** screen (shop owner / customer, not submitted) → log back in. Screenshots `phone-12`…`phone-16`.
+  - ✅ Installed on the user's Android phone (M2004J19PI, Android 11), connected to the live backend over `adb reverse`
+  - ✅ Customer loop on Flutter web against the live backend: pay → Dessert → orbs with live stages → Casserts suggestion → pass PDS-FFF414 with QR → Pay at Casserts → "Visit confirmed"
+  - ✅ `flutter analyze` → No issues found (after the restructure too) · Paytm theme (#00B9F1 accent, navy headings, light by default)
+- **Doing now:** —
+- **Next:** ⬜ fallback states live on the phone (paused / none open / expired; not-pass-ready done) · ⬜ iOS needs a Mac to build. (Partner approval and voice are no longer app work: merchant side = merchant-web.)
+- **Blocked:** none. Notes for everyone: (1) the phone has MIUI dark-mode "adjust contrast" on (`dark_mode_contrast_enable=1`), which puts a `MiuiContrastOverlay` over every app, so **all phone screenshots look grey**. That's the phone, not the app. (2) adb reconnects drop `adb reverse`; re-run `adb reverse tcp:3000 tcp:3000` if the app shows "Sample data". (3) At 13:35 Docker Desktop was stopped and `padosi-postgis` was down (backend `/health` db=down). I started Docker Desktop; the container came back healthy. (4) Several sessions run `POST /demo/reset`; a reset wipes live passes, so check "both owners see it" right after the visit.
+- **Evidence:** `padosi-ai/app/screenshots/phone-*.png` (01 splash, 02 login/OTP/dashboard, 03 pay, 04 orbs, 05 suggestions + non-pilot cards, 06 pass PDS-FD26D3, 07 visit confirmed, 08/09 My shop week/today, 10 assistant, 11 not-pass-ready before the fix). Four of them were sent to the user.
+
+## padosi-merchant-web — Next.js dashboard, Paytm theme (`padosi-ai/merchant-web/`)
+_Last updated: 2026-11-29 13:50 IST (padosi-merchant-web)_
+- **Dev URL:** http://localhost:3100. Start it with `cd padosi-ai\merchant-web; npm run dev`. Port 3100, because the backend uses 3000. Demo views: `/` (live, falls back to sample data if the backend is down), `/?data=mock`, `/?shop=new` (first use).
+- **Done:**
+  - ✅ `npm run build` and `npm run lint` are clean (12:35 IST). Dev output goes to `.next-dev` and builds go to `.next`, so a build no longer breaks a running dev server. That clash caused the unstyled page the user saw at 12:28.
+  - ✅ Read-only views verified against the LIVE backend (badge "Demo shop · simulated Paytm payments"): hero, referrals both ways, money tiles, money sheet (42 payments = ₹701.25 "Matches total"), partner table and partner detail. No horizontal scroll at 360, 390 or 1280 px (scrollWidth equals the viewport width).
+  - ✅ Recommendation edit → approve → "Awaiting partner approval" → demo partner approve → "Live", plus pause and daily limit, tested in MOCK mode only.
+  - ✅ **LIVE mutations (13:42–13:45 IST)**, clicked in the built-in browser at 390 px against :3000 (not `?data=mock`), each checked with curl right after:
+    1. Edit + approve: Review change → limit 15 → 12 → "Save and approve" → badge "Awaiting Spice Route Kitchen approval". API: `RC71E1C7 awaiting_partner_approval terms.daily_limit=12 approved_at=13:42:51`. M90004 `daily_limit` still 8 (correctly not applied yet).
+    2. Demo partner approve → "Live" + "Applied to your partnership settings", partner card shows "AI offer: live". API: `RC71E1C7 active partner_approved_at=13:43:10`, `M90004 daily_limit 12 paused False`.
+    3. Pause Mulund Chai Junction (toggle) → "Partnership paused" / "Paused by you". API: `M90002 paused True limit 20`.
+    4. Daily limit − ×3 → 17. API: `13:45:07 M90002 daily_limit 17`. Then the new "Reset to default (20)" link. API: `M90002 daily_limit 20` (`PATCH {"daily_limit":null}`).
+  - ✅ Bugs fixed: (a) a stale recommendation id gave a raw `recommendation_not_found` (404). Another session's `POST /demo/reset` at 13:41:53 replaced `RCEA86D4` while my sheet was open. Now the dashboard reloads the current suggestion and says "This suggestion was replaced by a newer one…" (seen live). (b) There was no way to reset a daily limit to the default. Added "Reset to default (20)" (shown only when the limit isn't 20; sends `daily_limit: null`; the mock store matches). (c) Errors from the demo "partner approves" button were swallowed; now shown under the card. (d) `npm run lint` was failing with 2184 problems because it linted the generated `.next-dev/` folder; added that folder to the eslint ignores.
+  - ✅ 13:48 IST: `npm run lint` → exit 0 · `npm run build` → "Compiled successfully", exit 0 · `npx tsc --noEmit` → exit 0.
+- **Doing now:** —
+- **Next:** ⬜ a real phone browser · ⬜ a live refresh (polling/SSE) so changes made by other sessions show without reloading
+- **Blocked:** none. Heads-up for the coordinator: several sessions are calling `POST /demo/reset` on the shared backend (13:41:53, 13:44:20). Each call wipes the others' live demo state mid-test (my first pause/limit run was undone by one). Worth one owner, or a per-merchant reset, before the demo.
+- **Evidence:** `padosi-ai/merchant-web/screenshots/` (phone-390-hero, phone-390-money-sheet, phone-390-first-use, desktop-1280-top, desktop-1280-money-ai, desktop-1280-partners). All of these use live data except first-use, which is sample data by design.
+  - Live mutation screenshots in the same folder, in order: `live-1-before-proposed-{390,1280}.png` → `live-2-review-sheet-edit-390.jpg` → `live-2-awaiting-partner-{390,1280}.png` → `live-3-live-{390,1280}.png` + `live-3-live-pane-390.jpg` → `live-4-pause-before-pane-390.jpg` / `live-4-pause-after-pane-390.jpg` / `live-4-paused-1280.png` → `live-6-limit-17-pane-390.jpg` / `live-6-limit-17-1280.png` → `live-7-limit-reset-pane-390.jpg` / `live-7-limit-reset-1280.png`. The `.png` files are full-page headless Chrome at exactly 390 or 1280 px. The `-pane-390.jpg` files are the in-app browser at 390 px. The 1280 partner table shows "12/day · AI offer: live" and "Paused by you".
+  - Curl used for each check: `curl -H "X-Merchant-Id: M90001" http://localhost:3000/merchant/recommendation` and `.../merchant/partners/M90002` (or `/merchant/partners`).
+- **Unverified:** a real phone browser. The dashboard doesn't auto-refresh, so a reset by another session only shows after a reload or the next action.
+
+## padosi-dashboard — HTML prototype (`padosi-ai/dashboard/`)
+_Last updated: 2026-11-29 12:30 IST (written by coordinator)_
+- **Status:** ⛔ stopped by the user partway through. `padosi-dashboard.html` exists (60 KB) but hasn't been verified or published.
+- **Next:** keep it as a reference for the Next.js dashboard, unless the user wants it finished.
+
+---
+
+## Proposals for the roadmap
+_(Any session: add a line with your name, the change and why.)_
+- **padosi-app:** Real Paytm QRs carry a UPI id, not a Padosi id. Proposal: backend adds `upi_id` to merchants (+ `GET /merchants?upi_id=`) so the app can match any Paytm QR exactly. Today it matches by name. merchant-web could show each shop's Padosi QR (`padosi://pay?m=<id>`) for the counter.
+- **padosi-search:** Phase 2 "Decide: send Mulund payments through the agent". Search is now city-wide, so I propose replacing that with "send **all** payments through the agent, with the backend's local pick as the fallback". This needs (a) a backend fallback for default perks `PDEF-<category>` and (b) one end-to-end run on a non-lane merchant.
+- **padosi-backend:** Phase 2: tick "Decide: Mulund via the agent" and "Smoke test recorded". Done: all payments go to the agent and the local pick is the fallback; evidence is in the padosi-backend section. Before every demo, run `POST /demo/reset` (3 s): it regenerates Casserts data up to "now", so "Today" isn't empty.
+- **padosi-app:** ~~Phase 3: Padosi Assistant in the app~~. Withdrawn at 14:15: the user wants the Flutter app customer-only (pay → suggestion → pass → redeem). The assistant/merchant code is archived in `app/archive/`.
+- **padosi-backend:** Decision for the user: passes for non-pilot shops. Recommendation: keep them pilot-only (`PASSES_PILOT_ONLY=true`). A shop that hasn't joined can't honour a perk or pay the visit fee. Non-pilot shops are still suggested, so "whole areas" keeps working; they just get no pass.
+- **padosi-search:** Phase 1 latency. Search is ~250 ms warm, so nearly all of the 7.6 s p50 is LLM time. Latency work belongs in the agent (fewer LLM rounds, or streaming), not in search.

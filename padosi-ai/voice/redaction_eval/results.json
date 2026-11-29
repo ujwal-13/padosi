@@ -1,0 +1,395 @@
+{
+ "off": {
+  "model": "off",
+  "tp": 30,
+  "fn": 15,
+  "fp": 0,
+  "precision": 1.0,
+  "recall": 0.667,
+  "f1": 0.8,
+  "p50_ms": 0.1,
+  "p95_ms": 0.1,
+  "per_lang": {
+   "en": [
+    12,
+    3,
+    0
+   ],
+   "hinglish": [
+    4,
+    3,
+    0
+   ],
+   "hi": [
+    5,
+    2,
+    0
+   ],
+   "mr": [
+    2,
+    1,
+    0
+   ],
+   "ta": [
+    2,
+    1,
+    0
+   ],
+   "te": [
+    1,
+    1,
+    0
+   ],
+   "bn": [
+    1,
+    1,
+    0
+   ],
+   "gu": [
+    1,
+    1,
+    0
+   ],
+   "kn": [
+    1,
+    1,
+    0
+   ],
+   "ml": [
+    1,
+    1,
+    0
+   ]
+  },
+  "leaks": [
+   "en: NAME \"Rohan Deshmukh\" -> My name is Rohan Deshmukh and my number is [PHONE], what did I spend today?",
+   "en: NAME \"Ankit Sharma\" -> I paid Ankit Sharma on [UPI_ID] yesterday, how much was it?",
+   "en: NAME \"Meera Iyer\" -> Did Meera Iyer pay me back the 500 rupees?",
+   "hinglish: NAME \"Suresh Patil\" -> Mera naam Suresh Patil hai, mera number [PHONE] hai",
+   "hinglish: NAME \"Vikram\" -> Kal Vikram ko [UPI_ID] pe 300 bheje the, total kitna hua?",
+   "hinglish: NAME \"Pooja Nair\" -> Pooja Nair ke saath dinner pe kitna kharcha hua?",
+   "hi: NAME \"राहुल वर्मा\" -> मेरा नाम राहुल वर्मा है और मेरा नंबर [PHONE] है",
+   "hi: NAME \"अनीता शर्मा\" -> अनीता शर्मा को कल कितने पैसे भेजे?",
+   "mr: NAME \"सचिन कुलकर्णी\" -> माझं नाव सचिन कुलकर्णी आहे, माझा नंबर [PHONE]",
+   "ta: NAME \"கார்த்திக் ராஜா\" -> என் பெயர் கார்த்திக் ராஜா, என் எண் [PHONE]",
+   "te: NAME \"శ్రీనివాస్ రెడ్డి\" -> నా పేరు శ్రీనివాస్ రెడ్డి, నా నంబర్ [PHONE]",
+   "bn: NAME \"সৌরভ গাঙ্গুলী\" -> আমার নাম সৌরভ গাঙ্গুলী, আমার ফোন নম্বর [PHONE]",
+   "gu: NAME \"હાર્દિક પટેલ\" -> મારું નામ હાર્દિક પટેલ છે, મારો નંબર [PHONE] છે",
+   "kn: NAME \"ರಮೇಶ್ ಗೌಡ\" -> ನನ್ನ ಹೆಸರು ರಮೇಶ್ ಗೌಡ, ನನ್ನ ಕಾರ್ಡ್ [CARD]",
+   "ml: NAME \"അനൂപ് മേനോൻ\" -> എന്റെ പേര് അനൂപ് മേനോൻ, എന്റെ നമ്പർ [PHONE]"
+  ],
+  "false_positives": []
+ },
+ "iiiorg/piiranha-v1-detect-personal-information": {
+  "model": "iiiorg/piiranha-v1-detect-personal-information",
+  "tp": 36,
+  "fn": 9,
+  "fp": 4,
+  "precision": 0.9,
+  "recall": 0.8,
+  "f1": 0.847,
+  "p50_ms": 350.3,
+  "p95_ms": 503.3,
+  "per_lang": {
+   "en": [
+    14,
+    1,
+    1
+   ],
+   "hinglish": [
+    6,
+    1,
+    3
+   ],
+   "hi": [
+    5,
+    2,
+    0
+   ],
+   "mr": [
+    2,
+    1,
+    0
+   ],
+   "ta": [
+    3,
+    0,
+    0
+   ],
+   "te": [
+    1,
+    1,
+    0
+   ],
+   "bn": [
+    2,
+    0,
+    0
+   ],
+   "gu": [
+    1,
+    1,
+    0
+   ],
+   "kn": [
+    1,
+    1,
+    0
+   ],
+   "ml": [
+    1,
+    1,
+    0
+   ]
+  },
+  "leaks": [
+   "en: NAME \"Ankit Sharma\" -> I [NAME] Sharma [NAME] yesterday, how much was it?",
+   "hinglish: NAME \"Pooja Nair\" -> [NAME] Nair ke saath [NAME]?",
+   "hi: NAME \"राहुल वर्मा\" -> मेरा नाम राहुल वर्मा है और मेरा [NUMBER] है",
+   "hi: NAME \"अनीता शर्मा\" -> अनीता शर्मा को कल कितने पैसे भेजे?",
+   "mr: NAME \"सचिन कुलकर्णी\" -> माझं नाव सचिन कुलकर्णी आहे, माझा नंबर [PHONE]",
+   "te: NAME \"శ్రీనివాస్ రెడ్డి\" -> నా [NAME] రెడ్డి, నా నంబర్ [PHONE]",
+   "gu: NAME \"હાર્દિક પટેલ\" -> મારું નામ હાર્દિક પટેલ છે, મારો નંબર [PHONE] છે",
+   "kn: NAME \"ರಮೇಶ್ ಗೌಡ\" -> ನನ್ನ ಹೆಸರು ರಮೇಶ್ ಗೌಡ, ನನ್ನ [CARD]",
+   "ml: NAME \"അനൂപ് മേനോൻ\" -> എന്റെ [NAME] മേനോൻ, എന്റെ നമ്പർ [PHONE]"
+  ],
+  "false_positives": [
+   "en: NAME \"My Aadhaar\" in: My Aadhaar is 7260 1815 9082, is it linked?",
+   "hinglish: NAME \"hafte maine kitna kharch kiya\" in: Is hafte maine kitna kharch kiya?",
+   "hinglish: NAME \"Casserts pe is mahine kitna gaya\" in: Casserts pe is mahine kitna gaya?",
+   "hinglish: NAME \"dinner pe kitna kharcha hua\" in: Pooja Nair ke saath dinner pe kitna kharcha hua?"
+  ]
+ },
+ "ai4bharat/IndicNER": {
+  "model": "ai4bharat/IndicNER",
+  "tp": 29,
+  "fn": 16,
+  "fp": 0,
+  "precision": 1.0,
+  "recall": 0.644,
+  "f1": 0.784,
+  "p50_ms": 444.2,
+  "p95_ms": 467.1,
+  "per_lang": {
+   "en": [
+    11,
+    4,
+    0
+   ],
+   "hinglish": [
+    4,
+    3,
+    0
+   ],
+   "hi": [
+    5,
+    2,
+    0
+   ],
+   "mr": [
+    2,
+    1,
+    0
+   ],
+   "ta": [
+    2,
+    1,
+    0
+   ],
+   "te": [
+    1,
+    1,
+    0
+   ],
+   "bn": [
+    1,
+    1,
+    0
+   ],
+   "gu": [
+    1,
+    1,
+    0
+   ],
+   "kn": [
+    1,
+    1,
+    0
+   ],
+   "ml": [
+    1,
+    1,
+    0
+   ]
+  },
+  "leaks": [
+   "en: NAME \"Rohan Deshmukh\" -> My name is Rohan Deshmukh and my number is [PHONE], what did I spend today?",
+   "en: NAME \"Ankit Sharma\" -> I paid Ankit Sharma on [UPI_ID] yesterday, how much was it?",
+   "en: NAME \"Meera Iyer\" -> Did Meera Iyer pay me back the 500 rupees?",
+   "en: ADDRESS \"14 Hill Road\" -> I live at 14 Hill Road, Bandra West, pincode [ADDRESS]",
+   "hinglish: NAME \"Suresh Patil\" -> Mera naam Suresh Patil hai, mera number [PHONE] hai",
+   "hinglish: NAME \"Vikram\" -> Kal Vikram ko [UPI_ID] pe 300 bheje the, total kitna hua?",
+   "hinglish: NAME \"Pooja Nair\" -> Pooja Nair ke saath dinner pe kitna kharcha hua?",
+   "hi: NAME \"राहुल वर्मा\" -> मेरा नाम राहुल वर्मा है और मेरा नंबर [PHONE] है",
+   "hi: NAME \"अनीता शर्मा\" -> अनीता शर्मा को कल कितने पैसे भेजे?",
+   "mr: NAME \"सचिन कुलकर्णी\" -> माझं नाव सचिन कुलकर्णी आहे, माझा नंबर [PHONE]",
+   "ta: NAME \"கார்த்திக் ராஜா\" -> என் பெயர் கார்த்திக் ராஜா, என் எண் [PHONE]",
+   "te: NAME \"శ్రీనివాస్ రెడ్డి\" -> నా పేరు శ్రీనివాస్ రెడ్డి, నా నంబర్ [PHONE]",
+   "bn: NAME \"সৌরভ গাঙ্গুলী\" -> আমার নাম সৌরভ গাঙ্গুলী, আমার ফোন নম্বর [PHONE]",
+   "gu: NAME \"હાર્દિક પટેલ\" -> મારું નામ હાર્દિક પટેલ છે, મારો નંબર [PHONE] છે",
+   "kn: NAME \"ರಮೇಶ್ ಗೌಡ\" -> ನನ್ನ ಹೆಸರು ರಮೇಶ್ ಗೌಡ, ನನ್ನ ಕಾರ್ಡ್ [CARD]",
+   "ml: NAME \"അനൂപ് മേനോൻ\" -> എന്റെ പേര് അനൂപ് മേനോൻ, എന്റെ നമ്പർ [PHONE]"
+  ],
+  "false_positives": []
+ },
+ "ai4privacy/llama-ai4privacy-multilingual-categorical-anonymiser-openpii": {
+  "model": "ai4privacy/llama-ai4privacy-multilingual-categorical-anonymiser-openpii",
+  "tp": 30,
+  "fn": 15,
+  "fp": 1,
+  "precision": 0.968,
+  "recall": 0.667,
+  "f1": 0.789,
+  "p50_ms": 170.3,
+  "p95_ms": 310.4,
+  "per_lang": {
+   "en": [
+    12,
+    3,
+    1
+   ],
+   "hinglish": [
+    4,
+    3,
+    0
+   ],
+   "hi": [
+    5,
+    2,
+    0
+   ],
+   "mr": [
+    2,
+    1,
+    0
+   ],
+   "ta": [
+    2,
+    1,
+    0
+   ],
+   "te": [
+    1,
+    1,
+    0
+   ],
+   "bn": [
+    1,
+    1,
+    0
+   ],
+   "gu": [
+    1,
+    1,
+    0
+   ],
+   "kn": [
+    1,
+    1,
+    0
+   ],
+   "ml": [
+    1,
+    1,
+    0
+   ]
+  },
+  "leaks": [
+   "en: NAME \"Rohan Deshmukh\" -> My name [NAME] Deshmukh and my number [PAN], what did I spend today?",
+   "en: NAME \"Ankit Sharma\" -> I paid Ankit Sharma on [UPI_ID] yesterday, how much was it?",
+   "en: NAME \"Meera Iyer\" -> Did Meera Iyer pay me back [ADDRESS] rupees?",
+   "hinglish: NAME \"Suresh Patil\" -> Mera naam Suresh Patil hai, mera [NUMBER] hai",
+   "hinglish: NAME \"Vikram\" -> Kal Vikram ko [UPI_ID] pe 300 bheje the, total kitna hua?",
+   "hinglish: NAME \"Pooja Nair\" -> Pooja Nair ke saath dinner pe kitna kharcha hua?",
+   "hi: NAME \"राहुल वर्मा\" -> मेरा नाम राहुल वर्मा है और मेरा [PAN] है",
+   "hi: NAME \"अनीता शर्मा\" -> अनीता शर्मा को कल कितने पैसे भेजे?",
+   "mr: NAME \"सचिन कुलकर्णी\" -> माझं नाव सचिन कुलकर्णी आहे, माझा नंबर [PHONE]",
+   "ta: NAME \"கார்த்திக் ராஜா\" -> என் பெயர் கார்த்திக் ராஜா, என் [NUMBER]",
+   "te: NAME \"శ్రీనివాస్ రెడ్డి\" -> నా పేరు శ్రీనివాస్ రెడ్డి, నా [PHONE]",
+   "bn: NAME \"সৌরভ গাঙ্গুলী\" -> আমার নাম সৌরভ গাঙ্গুলী, আমার ফোন [PAN]",
+   "gu: NAME \"હાર્દિક પટેલ\" -> મારું નામ હાર્દિક પટેલ છે, મારો [NUMBER] છે",
+   "kn: NAME \"ರಮೇಶ್ ಗೌಡ\" -> ನನ್ನ ಹೆಸರು ರಮೇಶ್ ಗೌಡ, ನನ್ನ [NUMBER]",
+   "ml: NAME \"അനൂപ് മേനോൻ\" -> എന്റെ പേര് അനൂപ് മേനോൻ, എന്റെ നമ്പർ [PHONE]"
+  ],
+  "false_positives": [
+   "en: ADDRESS \"the 500\" in: Did Meera Iyer pay me back the 500 rupees?"
+  ]
+ },
+ "Babelscape/wikineural-multilingual-ner": {
+  "model": "Babelscape/wikineural-multilingual-ner",
+  "tp": 45,
+  "fn": 0,
+  "fp": 1,
+  "precision": 0.978,
+  "recall": 1.0,
+  "f1": 0.989,
+  "p50_ms": 109.9,
+  "p95_ms": 184.4,
+  "per_lang": {
+   "en": [
+    15,
+    0,
+    0
+   ],
+   "hinglish": [
+    7,
+    0,
+    1
+   ],
+   "hi": [
+    7,
+    0,
+    0
+   ],
+   "mr": [
+    3,
+    0,
+    0
+   ],
+   "ta": [
+    3,
+    0,
+    0
+   ],
+   "te": [
+    2,
+    0,
+    0
+   ],
+   "bn": [
+    2,
+    0,
+    0
+   ],
+   "gu": [
+    2,
+    0,
+    0
+   ],
+   "kn": [
+    2,
+    0,
+    0
+   ],
+   "ml": [
+    2,
+    0,
+    0
+   ]
+  },
+  "leaks": [],
+  "false_positives": [
+   "hinglish: NAME \"Casserts\" in: Casserts pe is mahine kitna gaya?"
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+Bandra West lane: M00096 The Bandra Project by PizzaExpress @Mon 13:00 (2572 ms) -> Bombay Sweet Shop (dessert, 105 m, score 0.81); Birdy's Bakery & Patisserie (dessert, 26 m, score 0.81); Deliciae (dessert, 148 m, score 0.80)
+Mulund Spice Route->?: M90004 Spice Route Kitchen @Mon 21:00 (248 ms) -> Casserts (dessert, 180 m, score 0.80); Mulund Chai Junction (chai, 220 m, score 0.73); Daily Grind Coffee (cafe, 294 m, score 0.72)
+Powai (city-wide): M00012 Bayroute @Mon 13:00 (252 ms) -> Sweet Bengal (dessert, 444 m, score 0.61); Maarwadi (dessert, 433 m, score 0.61); Ramdas Vitthaldas Mewawala (dessert, 439 m, score 0.61)
+Vashi (city-wide): M00476 The Salad Bar & Walnut Cafe @Mon 13:00 (246 ms) -> Mad Over Donuts (dessert, 202 m, score 0.72); Rockville Deli (cafe, 313 m, score 0.52); British Brewing Company (bar, 161 m, score 0.49)
+Khar (city-wide): M00090 Raasta @Mon 13:00 (251 ms) -> The Budapest Bakehouse (dessert, 15 m, score 0.81); Tharu Sweets Mukhi Bhandar (dessert, 169 m, score 0.73); Apsara Ice Creams (dessert, 455 m, score 0.62)
+Fort (city-wide): M00034 The Goose & Gridiron @Mon 13:00 (259 ms) -> Bachelorr's (dessert, 32 m, score 0.79); Sleight of Hand (dessert, 106 m, score 0.76); 505 Coffee (cafe, 81 m, score 0.62)
+latency /search x20 (M00096, dessert): p50 246 ms, p95 276 ms

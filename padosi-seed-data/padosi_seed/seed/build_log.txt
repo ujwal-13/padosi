@@ -1,0 +1,26 @@
+zomato mumbai merchants: 2183
+osm food POIs: 2226
+merged merchants: 4062
+hours parsed for 2518/4062 merchants
+lane bandra_west: centre (19.06191,72.82958), 70 merchants, restaurant=27, cafe=12, dessert=10, bakery=7, quick_bites=6, bar=5, chai=2, beverages=1
+lane lower_parel: centre (18.99615,72.82637), 61 merchants, restaurant=35, bar=10, quick_bites=8, cafe=5, dessert=2, bakery=1
+lane andheri_lokhandwala: centre (19.14104,72.82961), 70 merchants, quick_bites=24, restaurant=22, bar=9, cafe=6, bakery=3, dessert=3, beverages=2, chai=1
+blended UPI 2024 Food P2M hour shape (13132 txns) into restaurant/quick_bites
+blended external cafe profile into cafe/weekday
+blended external cafe profile into cafe/weekend
+blended external bakery profile into bakery/weekday
+blended external bakery profile into bakery/weekend
+partner pairs within 500 m: 11834
+organic transactions: 555323
+wrote merchants.csv (4062 rows)
+wrote merchant_hours.csv (30916 rows)
+wrote hourly_busyness.csv (9648 rows)
+wrote partner_pairs.csv (11834 rows)
+wrote perks.csv (166 rows)
+wrote referral_rules.csv (76 rows)
+wrote customers.csv (7500 rows)
+wrote transactions.csv (561717 rows)
+wrote next_stop_prompts.csv (85677 rows)
+wrote passes.csv (14146 rows)
+wrote weekly_partner_report.csv (1206 rows)
+PILOT METRICS weeks 3-4: prompts=85677, acceptance=16.5%, pass redemption=45.2%, paid visits=6394, paid visits/merchant/week=19.3

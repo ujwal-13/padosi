@@ -1,0 +1,21 @@
+geo,weekday_type,meal_slot,n,share,assumed_hours
+Mumbai,weekday,Dinner,6704,0.34782608695652173,19 20 21 22
+Mumbai,weekday,Lunch,5810,0.3014423575801598,12 13 14
+Mumbai,weekday,Evening Snack,2807,0.14563660890318564,16 17 18
+Mumbai,weekday,Breakfast,1980,0.1027290650617412,7 8 9 10
+Mumbai,weekday,Late Night Craving,1973,0.10236588149839161,23 0 1
+Mumbai,weekend,Dinner,2736,0.35500194628260023,19 20 21 22
+Mumbai,weekend,Lunch,2258,0.2929804074218243,12 13 14
+Mumbai,weekend,Evening Snack,1162,0.15077202543142598,16 17 18
+Mumbai,weekend,Late Night Craving,790,0.10250421694563384,23 0 1
+Mumbai,weekend,Breakfast,761,0.09874140391851563,7 8 9 10
+India_all,weekday,Dinner,242307,0.3501789141443337,19 20 21 22
+India_all,weekday,Lunch,207453,0.2998083682105117,12 13 14
+India_all,weekday,Evening Snack,103738,0.14992080375517378,16 17 18
+India_all,weekday,Breakfast,69368,0.10024972830485351,7 8 9 10
+India_all,weekday,Late Night Craving,69086,0.0998421855851273,23 0 1
+India_all,weekend,Dinner,97518,0.3509015605940117,19 20 21 22
+India_all,weekend,Lunch,82824,0.29802775748721694,12 13 14
+India_all,weekend,Evening Snack,41834,0.15053237234038724,16 17 18
+India_all,weekend,Breakfast,27968,0.10063798321021061,7 8 9 10
+India_all,weekend,Late Night Craving,27763,0.09990032636817353,23 0 1

@@ -1,0 +1,12 @@
+BKC M00000 chips @13:00: []
+BKC M00000 /search: [('O22 Bar Lounge - Trident', 'bar', 2), ('O22 - Trident', 'restaurant', 0), ('Maya - Trident', 'restaurant', 0), ('Botticino - Trident', 'restaurant', 2), ('China Bistro', 'restaurant', 136)]
+BKC M00000 /search radius 1000: [('BKC  DIVE', 'bar', 635), ('Burn - Bar & Kitchen', 'bar', 627), ('Capital Social', 'bar', 687), ('The Good Wife', 'bar', 713), ('True Tramm Trunk', 'bar', 743)]
+
+enriched example: Sandwizzaa | Pali Hill, Bandra West | rating 4.6 | veg True | ['veg:swiggy', 'rating:swiggy', 'locality:nearest_merchant']
+query "pure veg vegetarian snacks" near Pali Hill:
+   sem=0.583 Sandwizzaa                   quick_bites veg=True 43 m
+   sem=0.567 Snack Shack                  restaurant  veg=None 242 m
+   sem=0.515 Birdy's Bakery & Patisserie  dessert     veg=None 32 m
+   sem=0.547 Theobroma                    dessert     veg=False 206 m
+   sem=0.566 Shree Sagar Veg Restaurant   restaurant  veg=None 255 m
+Powai M00012 results locality now: [('Sweet Bengal', 'Galleria Shopping Centre, Powai'), ('Maarwadi', 'Galleria Shopping Centre, Powai'), ('Ramdas Vitthaldas Mewawala', 'Galleria Shopping Centre, Powai')]

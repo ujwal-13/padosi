@@ -1,0 +1,122 @@
+PASS health: {'status': 'ok', 'qdrant': 'ok', 'qdrant_host': '7627587f-4f02-4aaf-981a-0c94adff4342.us-west-1-0.aws.cloud.qdrant.io', 'collection': 'padosi_merchants', 'points': 4069, 'embedder': 'fastembed:BAAI/bge-small-en-v1.5'}
+PASS merchant M00096 = The Bandra Project by PizzaExpress (restaurant)
+PASS unknown merchant -> 404
+PASS /search (no query) returned 5 results; rules_applied=['open_only: removed 2 closed at Sun 19:30']
+PASS paid merchant excluded
+PASS all within 500 m
+PASS all open now
+PASS sorted by score
+   0.727 Bombay Sweet Shop            dessert        105 m  busy=0.192 match=0.683 perk=Free waffle cone upgrade
+   0.711 Birdy's Bakery & Patisserie  dessert         26 m  busy=0.441 match=0.7326 perk=Free waffle cone upgrade
+   0.689 Deliciae                     dessert        148 m  busy=0.28 match=0.6532 perk=Free extra topping
+   0.684 Theobroma                    dessert        212 m  busy=0.281 match=0.6254 perk=Free extra topping
+   0.677 Melting Morsels              dessert        223 m  busy=0.22 match=0.6233 perk=Free waffle cone upgrade
+PASS /search with query returned results
+   0.660 sem=0.624 Bombay Sweet Shop            dessert        105 m
+   0.649 sem=0.635 Melting Morsels              dessert        223 m
+   0.638 sem=0.612 Deliciae                     dessert        148 m
+   0.625 sem=0.621 Confetti and Cream           dessert         34 m
+   0.617 sem=0.566 Birdy's Bakery & Patisserie  dessert         26 m
+PASS tool-schema ok
+PASS enrolled_only defaults to true
+PASS fit_now / hour_fit present
+PASS /categories/next -> ['dessert', 'chai', 'cafe']
+PASS category chip filter -> ['Bombay Sweet Shop', "Birdy's Bakery & Patisserie", 'Deliciae']
+PASS exclude_merchant_ids fallback
+PASS block_categories rule beats chip
+PASS active_hours rule pauses referrals
+PASS Mulund demo: Casserts M90001 -> ['Mulund Chai Junction', 'Vada Pav Corner', 'Daily Grind Coffee']
+PASS sparse area (BKC M00000) chips widen to 1 km -> [('chai', 'Chai Point'), ('cafe', 'Cafe Coffee Day'), ('bakery', 'Theobroma')]
+
+sample /search response:
+{
+  "results": [
+    {
+      "merchant_id": "M03354",
+      "name": "Bombay Sweet Shop",
+      "category": "dessert",
+      "cuisines": null,
+      "locality": "Mumbai",
+      "lat": 19.059474,
+      "lon": 72.8290595,
+      "veg": null,
+      "distance_m": 105.3,
+      "walk_min": 1.4,
+      "rating": null,
+      "avg_ticket_inr": 160,
+      "enrolled": true,
+      "seed_enrolled": true,
+      "open_now": true,
+      "busyness_now": 0.192,
+      "perk_text": "Free waffle cone upgrade",
+      "match_score": 0.683,
+      "category_affinity": 0.45,
+      "hour_fit": 0.224,
+      "is_partner": true,
+      "pair_source": "seed",
+      "busyness_source": "seed",
+      "perk_is_default": false,
+      "fit_now": 0.5656,
+      "arrival_at": "2026-11-29T19:31:24+05:30",
+      "open_on_arrival": true,
+      "busyness_on_arrival": 0.192,
+      "closes_in_min": 269,
+      "semantic": null,
+      "score": 0.7271
+    },
+    {
+      "merchant_id": "M03044",
+      "name": "Birdy's Bakery & Patisserie",
+      "category": "dessert",
+      "cuisines": null,
+      "locality": "Pali Hill, Bandra West",
+      "lat": 19.0602798,
+      "lon": 72.8296773,
+      "veg": null,
+      "distance_m": 25.6,
+      "walk_min": 0.3,
+      "rating": null,
+      "avg_ticket_inr": 160,
+      "enrolled": true,
+      "seed_enrolled": true,
+      "open_now": true,
+      "busyness_now": 0.441,
+      "perk_text": "Free waffle cone upgrade",
+      "match_score": 0.7326,
+      "category_affinity": 0.45,
+      "hour_fit": 0.2029,
+      "is_partner": true,
+      "pair_source": "seed",
+      "busyness_source": "seed",
+      "perk_is_default": false,
+      "fit_now": 0.3913,
+      "arrival_at": "2026-11-29T19:30:20+05:30",
+      "open_on_arrival": true,
+      "busyness_on_arrival": 0.441,
+      "closes_in_min": 270,
+      "semantic": null,
+      "score": 0.7106
+    }
+  ],
+  "rules_applied": [
+    "open_only: removed 2 closed at Sun 19:30"
+  ],
+  "paid_merchant": {
+    "merchant_id": "M00096",
+    "name": "The Bandra Project by PizzaExpress",
+    "category": "restaurant",
+    "cuisines": "Italian, Pizza",
+    "locality": "Pali Hill, Bandra West",
+    "lat": 19.060348036300002,
+    "lon": 72.8294450417,
+    "lane_id": "bandra_west",
+    "enrolled": true,
+    "rating": 4.3,
+    "avg_ticket_inr": 1100,
+    "busyness_now": 0.7,
+    "seed_enrolled": true,
+    "referral_rules": []
+  },
+  "at": "2026-11-29T19:30:00+05:30",
+  "referrals_paused": false
+}

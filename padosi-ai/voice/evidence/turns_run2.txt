@@ -1,0 +1,15 @@
+en llm [] 7586 2.6 | You spent seven thousand five hundred and eighty-six rupees this week across 21 payments.
+hi llm [] 7586 0.6 | इस हफ्ते आपने सात हज़ार पाँच सौ छियासी रुपये खर्च किए, 21 पेमेंट के साथ।
+hinglish llm [] 5097 0.6 | Aaj aapne 5,097 rupaye kharch kiye, 10 payments ke saath.
+mr llm [] 22432 0.6 | या महिन्यात तूने एकूण 22,432 रुपये खर्च केले.
+ta llm [] 7586 0.7 | இந்த வாரம் நீங்கள் 7,586 ரூபாய் செலவு செய்தீர்கள்.
+te llm [] 22432 0.5 | ఈ నెల మీరు 22,432 రూపాయలు ఖర్చు చేశారు.
+bn llm [] 5097 0.5 | আজ আপনি 5,097 টাকা খরচ করেছেন।
+gu llm [] 7586 0.8 | આ અઠવાડિયે તમે 7,586 રૂપિયા ખર્ચ કર્યા.
+kn llm [] 22432 0.6 | ಈ ತಿಂಗಳು ನೀವು 22,432 ರೂಪಾಯಿ ಖರ್ಚು ಮಾಡಿದ್ದೀರಿ.
+ml llm [] 7586 0.5 | ഈ ആഴ്ച നിങ്ങൾ 7,586 രൂപ ചെലവാക്കി.
+en llm [] None 0.4 | You spent three thousand nine hundred and ninety-four rupees on dessert this month.
+en llm [] None 0.6 | You paid three hundred and forty rupees at Casserts, seven hundred and eighty-five rupees at Spice Route Kitchen, and six hundred and fifty rupees at Spice Route Kitchen.
+hi llm [] None 0.5 | आपके पास कोई सक्रिय पडोसी पास नहीं है।
+en llm [] None 0.5 | You spent one thousand six hundred and ninety-six rupees at Casserts this week.
+en llm [] None 0.5 | I can only see your simulated Paytm payments in Padosi, not your HDFC bank balance.

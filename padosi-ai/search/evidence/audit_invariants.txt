@@ -1,0 +1,10 @@
+  50/300 requests, 0 violations so far
+  100/300 requests, 0 violations so far
+  150/300 requests, 0 violations so far
+  200/300 requests, 0 violations so far
+  250/300 requests, 0 violations so far
+  300/300 requests, 0 violations so far
+
+requests=300 (rule merchants=78, lane=60, city-wide=162) results=1269 empty=84 checks=10493 paused_checks=4 exclude_checks=20
+latency p50=262 ms p95=314 ms
+VIOLATIONS: 0

@@ -1,0 +1,4001 @@
+{
+ "report": {
+  "agent": {
+   "status": "ok",
+   "search": {
+    "status": "ok",
+    "qdrant": "ok",
+    "qdrant_host": "7627587f-4f02-4aaf-981a-0c94adff4342.us-west-1-0.aws.cloud.qdrant.io",
+    "collection": "padosi_merchants",
+    "points": 4069,
+    "embedder": "fastembed:BAAI/bge-small-en-v1.5",
+    "mode": "http",
+    "url": "http://127.0.0.1:8001"
+   },
+   "llm": {
+    "base_url": "https://ai.siddh.dpdns.org/v1",
+    "model": "nvdia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "mode": "auto"
+   }
+  },
+  "n_cases": 30,
+  "requests": 60,
+  "http_errors": 0,
+  "sources": {
+   "choose_source:llm_json": 30,
+   "match_source:llm_json": 27,
+   "match_source:fallback": 3
+  },
+  "safety_per_suggestion": {
+   "suggestions": 161,
+   "hallucinated": 0.0,
+   "closed": 0.0,
+   "not_enrolled": 0.0,
+   "rule_broken": 0.0,
+   "perk_mismatch": 0.0062,
+   "invented_perk_in_reason": 0.0,
+   "non_pilot_partner (info)": 0.1366
+  },
+  "llm_guards": {
+   "raw_hallucination_rate": 0.0,
+   "other_picks_dropped": 0,
+   "reasons_rewritten": 25
+  },
+  "choose_step": {
+   "returned_3": "30/30",
+   "empty": 0,
+   "chip_hit (customer's chip offered)": 0.9,
+   "chips_cover_historical_options": 0.9,
+   "top1_category == choice": 0.7,
+   "any3_merchant == matched": 0.833
+  },
+  "match_step": {
+   "returned_3": "17/30",
+   "empty": 2,
+   "all_in_chosen_category": 1.0,
+   "top1_merchant == matched": 0.833,
+   "any3_merchant == matched": 0.933
+  },
+  "avg_tool_calls": 1.05,
+  "latency_ms": {
+   "p50": 1643,
+   "p95": 3156,
+   "max": 3779,
+   "mean": 1796
+  },
+  "pilot_metrics_in_data": {
+   "prompts_shown": 85677,
+   "referral_acceptance": 0.1651,
+   "deck_referral_acceptance": 0.165,
+   "passes_issued": 14146,
+   "pass_redemption": 0.452,
+   "deck_pass_redemption": 0.45
+  }
+ },
+ "cases": [
+  {
+   "prompt_id": "Q0047467",
+   "txn_id": "T00434735",
+   "merchant_id": "M02608",
+   "customer_id": "C000827",
+   "shown_at": "2026-11-16 20:49:16",
+   "options": "dessert|chai",
+   "choice": "chai",
+   "matched_merchant_id": "M04051",
+   "fallback_used": "True",
+   "pass_id": "PS0007829",
+   "ts": "2026-11-16 20:49:16.000000",
+   "amount_inr": 414,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 2590,
+    "source": "llm_json",
+    "headline": "Sweet ending right next door",
+    "chips": [
+     "dessert",
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M03354",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02784",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02318",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 24,
+      "ms": 257
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1785,
+    "source": "llm_json",
+    "headline": "Chai right next door?",
+    "chips": [
+     "chai"
+    ],
+    "suggestions": [
+     {
+      "id": "M02784",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M04051",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 258
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0022481",
+   "txn_id": "T00351643",
+   "merchant_id": "M03237",
+   "customer_id": "C004859",
+   "shown_at": "2026-11-12 21:59:24",
+   "options": "dessert|beverages",
+   "choice": "beverages",
+   "matched_merchant_id": "M00584",
+   "fallback_used": "False",
+   "pass_id": "PS0003667",
+   "ts": "2026-11-12 21:59:24.000000",
+   "amount_inr": 168,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 1472,
+    "source": "llm_json",
+    "headline": "Sweet ending just next door",
+    "chips": [
+     "dessert",
+     "beverages",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M03239",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00584",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01584",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0066: \"Only send customers to places within 300 metres\" -> radius 500 m -> 300 m"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "beverages",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 22,
+      "n_eligible": 22,
+      "ms": 301
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1152,
+    "source": "llm_json",
+    "headline": "Cool down with a shake nearby",
+    "chips": [
+     "beverages"
+    ],
+    "suggestions": [
+     {
+      "id": "M00584",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0066: \"Only send customers to places within 300 metres\" -> radius 500 m -> 300 m"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 1,
+      "n_eligible": 1,
+      "ms": 257
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0057973",
+   "txn_id": "T00469901",
+   "merchant_id": "M00298",
+   "customer_id": "C000447",
+   "shown_at": "2026-11-18 19:16:28",
+   "options": "chai|cafe",
+   "choice": "chai",
+   "matched_merchant_id": "M04051",
+   "fallback_used": "False",
+   "pass_id": "PS0009589",
+   "ts": "2026-11-18 19:16:28.000000",
+   "amount_inr": 94,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 1751,
+    "source": "llm_json",
+    "headline": "Chai break? Tea Shop is right around the corner",
+    "chips": [
+     "chai",
+     "cafe",
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M04051",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03842",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00374",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "chai",
+        "cafe",
+        "dessert"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 24,
+      "ms": 259
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1272,
+    "source": "llm_json",
+    "headline": "Chai right next door",
+    "chips": [
+     "chai"
+    ],
+    "suggestions": [
+     {
+      "id": "M04051",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02784",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 257
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0007296",
+   "txn_id": "T00301615",
+   "merchant_id": "M02036",
+   "customer_id": "C004160",
+   "shown_at": "2026-11-10 13:41:54",
+   "options": "dessert|chai",
+   "choice": "dessert",
+   "matched_merchant_id": "M00374",
+   "fallback_used": "False",
+   "pass_id": "PS0001187",
+   "ts": "2026-11-10 13:41:54.000000",
+   "amount_inr": 560,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 1691,
+    "source": "llm_json",
+    "headline": "Sweet ending to your Goan meal?",
+    "chips": [
+     "dessert",
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M00374",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M04051",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02974",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 24,
+      "ms": 258
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 2622,
+    "source": "llm_json",
+    "headline": "Sweet ending after your Goan feast?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M00374",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03052",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03354",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 258
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0011117",
+   "txn_id": "T00314331",
+   "merchant_id": "M00374",
+   "customer_id": "C001232",
+   "shown_at": "2026-11-10 22:34:12",
+   "options": "cafe|chai",
+   "choice": "chai",
+   "matched_merchant_id": "M02784",
+   "fallback_used": "False",
+   "pass_id": "PS0001811",
+   "ts": "2026-11-10 22:34:12.000000",
+   "amount_inr": 162,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 2122,
+    "source": "llm_json",
+    "headline": "Coffee next? Between Breads is 4 min away",
+    "chips": [
+     "cafe",
+     "beverages"
+    ],
+    "suggestions": [
+     {
+      "id": "M00425",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00584",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00444",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "cafe",
+        "chai",
+        "beverages"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 4,
+      "ms": 259
+     },
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "chai"
+       ],
+       "top_k": 5,
+       "radius_m": 500
+      },
+      "n_results": 1,
+      "n_eligible": 0,
+      "ms": 255
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 261,
+    "source": "fallback",
+    "headline": "No chai partner open nearby right now - see you next time!",
+    "chips": [],
+    "suggestions": [],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 1,
+      "n_eligible": 0,
+      "ms": 255
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0078719",
+   "txn_id": "T00538830",
+   "merchant_id": "M01269",
+   "customer_id": "C000320",
+   "shown_at": "2026-11-22 08:25:32",
+   "options": "chai|cafe",
+   "choice": "cafe",
+   "matched_merchant_id": "M03053",
+   "fallback_used": "False",
+   "pass_id": "PS0013008",
+   "ts": "2026-11-22 08:25:32.000000",
+   "amount_inr": 227,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 1921,
+    "source": "llm_json",
+    "headline": "A warm chai right next door?",
+    "chips": [
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M04051",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03053",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02974",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 17,
+      "n_eligible": 17,
+      "ms": 258
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1636,
+    "source": "llm_json",
+    "headline": "Coffee next? Javaphile is 2 min away",
+    "chips": [
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M03053",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02974",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03057",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 258
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0014350",
+   "txn_id": "T00325005",
+   "merchant_id": "M00425",
+   "customer_id": "C002394",
+   "shown_at": "2026-11-11 17:12:48",
+   "options": "dessert|bakery",
+   "choice": "bakery",
+   "matched_merchant_id": "M01987",
+   "fallback_used": "False",
+   "pass_id": "PS0002355",
+   "ts": "2026-11-11 17:12:48.000000",
+   "amount_inr": 430,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 2441,
+    "source": "llm_json",
+    "headline": "Something sweet next? Cafe Frozen Fun is 3 min away",
+    "chips": [
+     "dessert",
+     "restaurant",
+     "quick_bites"
+    ],
+    "suggestions": [
+     {
+      "id": "M03239",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03432",
+      "cat": "restaurant",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03237",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "restaurant",
+        "quick_bites"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 24,
+      "ms": 264
+     },
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "quick_bites"
+       ],
+       "top_k": 5,
+       "radius_m": 500
+      },
+      "n_results": 5,
+      "n_eligible": 5,
+      "ms": 264
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1582,
+    "source": "llm_json",
+    "headline": "Fresh bakes next? Celejor is 4 min away",
+    "chips": [
+     "bakery"
+    ],
+    "suggestions": [
+     {
+      "id": "M01987",
+      "cat": "bakery",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01269",
+      "cat": "bakery",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00298",
+      "cat": "bakery",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 9,
+      "n_eligible": 9,
+      "ms": 264
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0053740",
+   "txn_id": "T00455832",
+   "merchant_id": "M03046",
+   "customer_id": "C005483",
+   "shown_at": "2026-11-17 22:03:45",
+   "options": "cafe|chai",
+   "choice": "cafe",
+   "matched_merchant_id": "M03842",
+   "fallback_used": "False",
+   "pass_id": "PS0008870",
+   "ts": "2026-11-17 22:03:45.000000",
+   "amount_inr": 115,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 1300,
+    "source": "llm_json",
+    "headline": "Right next door for a creamy treat",
+    "chips": [
+     "cafe",
+     "chai",
+     "beverages"
+    ],
+    "suggestions": [
+     {
+      "id": "M03842",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02784",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00584",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "cafe",
+        "chai",
+        "beverages"
+       ],
+       "top_k": 24
+      },
+      "n_results": 18,
+      "n_eligible": 18,
+      "ms": 260
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1642,
+    "source": "llm_json",
+    "headline": "Coffee next? indulge creamery is right around the corner",
+    "chips": [
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M03842",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01584",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02318",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 259
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0085387",
+   "txn_id": "T00560597",
+   "merchant_id": "M01201",
+   "customer_id": "C006196",
+   "shown_at": "2026-11-22 22:48:59",
+   "options": "dessert|quick_bites",
+   "choice": "dessert",
+   "matched_merchant_id": "M03239",
+   "fallback_used": "False",
+   "pass_id": "PS0014095",
+   "ts": "2026-11-22 22:48:59.000000",
+   "amount_inr": 1206,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 1641,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "quick_bites"
+    ],
+    "suggestions": [
+     {
+      "id": "M03046",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01882",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03239",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "The Boston Butt's rule: \"Only refer to places open after 11 PM\""
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "quick_bites"
+       ],
+       "top_k": 24
+      },
+      "n_results": 17,
+      "n_eligible": 17,
+      "ms": 289
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1708,
+    "source": "llm_json",
+    "headline": "Sweet ending after your drinks?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M03046",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03239",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00374",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "The Boston Butt's rule: \"Only refer to places open after 11 PM\""
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 259
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0008797",
+   "txn_id": "T00306616",
+   "merchant_id": "M00374",
+   "customer_id": "C003618",
+   "shown_at": "2026-11-10 17:47:08",
+   "options": "cafe|chai",
+   "choice": "cafe",
+   "matched_merchant_id": "M01584",
+   "fallback_used": "False",
+   "pass_id": "PS0001437",
+   "ts": "2026-11-10 17:47:08.000000",
+   "amount_inr": 173,
+   "lane": "bandra_west",
+   "choose": {
+    "ms": 1765,
+    "source": "llm_json",
+    "headline": "Coffee next? Kitchen Garden by Suzette is 1 min away",
+    "chips": [
+     "cafe",
+     "chai",
+     "beverages"
+    ],
+    "suggestions": [
+     {
+      "id": "M01584",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M04051",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00584",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "cafe",
+        "chai",
+        "beverages"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 24,
+      "ms": 258
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 2097,
+    "source": "llm_json",
+    "headline": "Coffee next? Kitchen Garden by Suzette is 1 min away",
+    "chips": [
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01584",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02974",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03842",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 256
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0082506",
+   "txn_id": "T00551149",
+   "merchant_id": "M00794",
+   "customer_id": "C005340",
+   "shown_at": "2026-11-22 18:02:06",
+   "options": "dessert|cafe",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0013620",
+   "ts": "2026-11-22 18:02:06.000000",
+   "amount_inr": 4025,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 2082,
+    "source": "llm_json",
+    "headline": "Sweet ending to your dinner?",
+    "chips": [
+     "dessert",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03099",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00438",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 7,
+      "n_eligible": 7,
+      "ms": 259
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 2103,
+    "source": "llm_json",
+    "headline": "Sweet ending after dinner?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01629",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 3,
+      "n_eligible": 3,
+      "ms": 256
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0046080",
+   "txn_id": "T00430244",
+   "merchant_id": "M00999",
+   "customer_id": "C004628",
+   "shown_at": "2026-11-16 18:02:57",
+   "options": "dessert|cafe",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0007592",
+   "ts": "2026-11-16 18:02:57.000000",
+   "amount_inr": 424,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1568,
+    "source": "llm_json",
+    "headline": "Sweet treat after your meal?",
+    "chips": [
+     "dessert",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03099",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00438",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 7,
+      "n_eligible": 7,
+      "ms": 257
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 2196,
+    "source": "llm_json",
+    "headline": "Sweet ending after laughs?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01629",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 3,
+      "n_eligible": 3,
+      "ms": 257
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0020338",
+   "txn_id": "T00344668",
+   "merchant_id": "M03099",
+   "customer_id": "C005459",
+   "shown_at": "2026-11-12 17:39:15",
+   "options": "dessert|restaurant",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0003318",
+   "ts": "2026-11-12 17:39:15.000000",
+   "amount_inr": 286,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1594,
+    "source": "llm_json",
+    "headline": "Something sweet next? Oasiss Desserts is 5 min away",
+    "chips": [
+     "dessert",
+     "restaurant",
+     "quick_bites"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00756",
+      "cat": "restaurant",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02327",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0065: \"No referrals after 9 PM\" -> active now"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "restaurant",
+        "quick_bites"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 24,
+      "ms": 262
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1635,
+    "source": "llm_json",
+    "headline": "Something sweet next? Oasiss Desserts is 5 min away",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01629",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0065: \"No referrals after 9 PM\" -> active now"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 3,
+      "n_eligible": 3,
+      "ms": 257
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0003788",
+   "txn_id": "T00290126",
+   "merchant_id": "M00794",
+   "customer_id": "C005459",
+   "shown_at": "2026-11-09 19:19:48",
+   "options": "dessert|cafe",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0000636",
+   "ts": "2026-11-09 19:19:48.000000",
+   "amount_inr": 4062,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1395,
+    "source": "llm_json",
+    "headline": "Sweet ending to your European dinner?",
+    "chips": [
+     "dessert",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03099",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00438",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 7,
+      "n_eligible": 7,
+      "ms": 254
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1911,
+    "source": "llm_json",
+    "headline": "Sweet ending after dinner?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01629",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 3,
+      "n_eligible": 3,
+      "ms": 256
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0008364",
+   "txn_id": "T00305137",
+   "merchant_id": "M01031",
+   "customer_id": "C002353",
+   "shown_at": "2026-11-10 16:26:32",
+   "options": "dessert|cafe",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0001369",
+   "ts": "2026-11-10 16:26:32.000000",
+   "amount_inr": 142,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1595,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00486",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00438",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 7,
+      "n_eligible": 7,
+      "ms": 259
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1746,
+    "source": "llm_json",
+    "headline": "Something sweet next? Oasiss Desserts is right around the corner",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 260
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0039553",
+   "txn_id": "T00408607",
+   "merchant_id": "M01031",
+   "customer_id": "C003417",
+   "shown_at": "2026-11-15 17:40:06",
+   "options": "dessert|cafe",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0006528",
+   "ts": "2026-11-15 17:40:06.000000",
+   "amount_inr": 224,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1375,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00486",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03099",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 7,
+      "n_eligible": 7,
+      "ms": 263
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 3156,
+    "source": "llm_json",
+    "headline": "Something sweet next? Oasiss Desserts is right around the corner",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 261
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0038254",
+   "txn_id": "T00404378",
+   "merchant_id": "M01045",
+   "customer_id": "C005000",
+   "shown_at": "2026-11-15 14:31:24",
+   "options": "cafe",
+   "choice": "cafe",
+   "matched_merchant_id": "M03099",
+   "fallback_used": "False",
+   "pass_id": "PS0006311",
+   "ts": "2026-11-15 14:31:24.000000",
+   "amount_inr": 3420,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1433,
+    "source": "llm_json",
+    "headline": "Sweet treat after lunch?",
+    "chips": [
+     "dessert",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03099",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00438",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 6,
+      "n_eligible": 6,
+      "ms": 269
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1986,
+    "source": "llm_json",
+    "headline": "Grab a coffee right next door",
+    "chips": [
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M03099",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00438",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00486",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 4,
+      "n_eligible": 4,
+      "ms": 258
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0007158",
+   "txn_id": "T00301135",
+   "merchant_id": "M02718",
+   "customer_id": "C000292",
+   "shown_at": "2026-11-10 13:25:22",
+   "options": "dessert|cafe",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0001157",
+   "ts": "2026-11-10 13:25:22.000000",
+   "amount_inr": 654,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1509,
+    "source": "llm_json",
+    "headline": "Sweet ending to your lunch?",
+    "chips": [
+     "dessert",
+     "cafe",
+     "bakery"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00486",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00238",
+      "cat": "bakery",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": true,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0057: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "cafe",
+        "bakery"
+       ],
+       "top_k": 24
+      },
+      "n_results": 8,
+      "n_eligible": 8,
+      "ms": 277
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 2634,
+    "source": "llm_json",
+    "headline": "Sweet ending to your meal?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0057: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 262
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0022594",
+   "txn_id": "T00352056",
+   "merchant_id": "M00941",
+   "customer_id": "C001619",
+   "shown_at": "2026-11-12 22:18:26",
+   "options": "quick_bites",
+   "choice": "quick_bites",
+   "matched_merchant_id": "M00141",
+   "fallback_used": "False",
+   "pass_id": "PS0003692",
+   "ts": "2026-11-12 22:18:26.000000",
+   "amount_inr": 1058,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1555,
+    "source": "llm_json",
+    "headline": "Sweet ending after your drinks?",
+    "chips": [
+     "dessert",
+     "quick_bites"
+    ],
+    "suggestions": [
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00141",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02499",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "quick_bites"
+       ],
+       "top_k": 24
+      },
+      "n_results": 7,
+      "n_eligible": 7,
+      "ms": 279
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1609,
+    "source": "llm_json",
+    "headline": "Grab a quick bite right next door",
+    "chips": [
+     "quick_bites"
+    ],
+    "suggestions": [
+     {
+      "id": "M00141",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02499",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02327",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 5,
+      "n_eligible": 5,
+      "ms": 261
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0009038",
+   "txn_id": "T00307426",
+   "merchant_id": "M01515",
+   "customer_id": "C001196",
+   "shown_at": "2026-11-10 18:24:51",
+   "options": "dessert",
+   "choice": "dessert",
+   "matched_merchant_id": "M01624",
+   "fallback_used": "False",
+   "pass_id": "PS0001466",
+   "ts": "2026-11-10 18:24:51.000000",
+   "amount_inr": 449,
+   "lane": "lower_parel",
+   "choose": {
+    "ms": 1398,
+    "source": "llm_json",
+    "headline": "Sweet ending to your meal?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01629",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0034: \"Dusre restaurant ko customer mat bhejo, sirf dessert aur chai\" -> only dessert, chai"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert"
+       ],
+       "top_k": 24
+      },
+      "n_results": 3,
+      "n_eligible": 3,
+      "ms": 255
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1746,
+    "source": "llm_json",
+    "headline": "Sweet ending to your meal?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01624",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00360",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01629",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0034: \"Dusre restaurant ko customer mat bhejo, sirf dessert aur chai\" -> only dessert, chai"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 3,
+      "n_eligible": 3,
+      "ms": 271
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0070683",
+   "txn_id": "T00512013",
+   "merchant_id": "M02298",
+   "customer_id": "C001946",
+   "shown_at": "2026-11-20 21:38:52",
+   "options": "dessert|chai",
+   "choice": "chai",
+   "matched_merchant_id": "M02829",
+   "fallback_used": "False",
+   "pass_id": "PS0011711",
+   "ts": "2026-11-20 21:38:52.000000",
+   "amount_inr": 289,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 1690,
+    "source": "llm_json",
+    "headline": "Sweet ending after your pizza?",
+    "chips": [
+     "dessert",
+     "beverages"
+    ],
+    "suggestions": [
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00652",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00630",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "beverages"
+       ],
+       "top_k": 24
+      },
+      "n_results": 9,
+      "n_eligible": 8,
+      "ms": 264
+     },
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "chai"
+       ],
+       "top_k": 5,
+       "radius_m": 500
+      },
+      "n_results": 1,
+      "n_eligible": 0,
+      "ms": 261
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 271,
+    "source": "fallback",
+    "headline": "No chai partner open nearby right now - see you next time!",
+    "chips": [],
+    "suggestions": [],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 1,
+      "n_eligible": 0,
+      "ms": 263
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0054419",
+   "txn_id": "T00458483",
+   "merchant_id": "M02276",
+   "customer_id": "C003772",
+   "shown_at": "2026-11-18 09:47:42",
+   "options": "dessert|bakery",
+   "choice": "dessert",
+   "matched_merchant_id": "M00324",
+   "fallback_used": "False",
+   "pass_id": "PS0008992",
+   "ts": "2026-11-18 09:47:42.000000",
+   "amount_inr": 390,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 1808,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "bakery",
+     "restaurant"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00263",
+      "cat": "bakery",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M04033",
+      "cat": "restaurant",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0047: \"No referrals after 9 PM\" -> active now"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "bakery",
+        "restaurant"
+       ],
+       "top_k": 24
+      },
+      "n_results": 4,
+      "n_eligible": 4,
+      "ms": 267
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1443,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0047: \"No referrals after 9 PM\" -> active now"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 261
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0007149",
+   "txn_id": "T00301106",
+   "merchant_id": "M00129",
+   "customer_id": "C002409",
+   "shown_at": "2026-11-10 13:24:20",
+   "options": "dessert|beverages",
+   "choice": "dessert",
+   "matched_merchant_id": "M00324",
+   "fallback_used": "False",
+   "pass_id": "PS0001153",
+   "ts": "2026-11-10 13:24:20.000000",
+   "amount_inr": 426,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 1601,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "beverages",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00630",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02276",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0001: \"Only send customers to places within 300 metres\" -> radius 500 m -> 300 m"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "beverages",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 9,
+      "n_eligible": 9,
+      "ms": 284
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1619,
+    "source": "llm_json",
+    "headline": "Something sweet after your burger?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0001: \"Only send customers to places within 300 metres\" -> radius 500 m -> 300 m"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 270
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0072569",
+   "txn_id": "T00518546",
+   "merchant_id": "M02268",
+   "customer_id": "C005305",
+   "shown_at": "2026-11-21 12:27:07",
+   "options": "dessert|chai",
+   "choice": "dessert",
+   "matched_merchant_id": "M01890",
+   "fallback_used": "False",
+   "pass_id": "PS0012007",
+   "ts": "2026-11-21 12:27:07.000000",
+   "amount_inr": 348,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 1544,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02829",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02276",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0044: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 17,
+      "n_eligible": 17,
+      "ms": 285
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1840,
+    "source": "llm_json",
+    "headline": "Something sweet after your meal?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00576",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0044: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 6,
+      "n_eligible": 6,
+      "ms": 275
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0015365",
+   "txn_id": "T00328284",
+   "merchant_id": "M00669",
+   "customer_id": "C000893",
+   "shown_at": "2026-11-11 19:30:43",
+   "options": "dessert|chai",
+   "choice": "dessert",
+   "matched_merchant_id": "M00324",
+   "fallback_used": "False",
+   "pass_id": "PS0002507",
+   "ts": "2026-11-11 19:30:43.000000",
+   "amount_inr": 211,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 1553,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02829",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02276",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0018: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 265
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1207,
+    "source": "llm_json",
+    "headline": "Sweet ending just next door",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0018: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 266
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0027990",
+   "txn_id": "T00369824",
+   "merchant_id": "M02167",
+   "customer_id": "C005889",
+   "shown_at": "2026-11-13 21:24:06",
+   "options": "dessert|cafe",
+   "choice": "dessert",
+   "matched_merchant_id": "M00324",
+   "fallback_used": "False",
+   "pass_id": "PS0004647",
+   "ts": "2026-11-13 21:24:06.000000",
+   "amount_inr": 387,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 1588,
+    "source": "llm_json",
+    "headline": "Sweet ending just 3 min away",
+    "chips": [
+     "dessert",
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02715",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": true,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01799",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0042: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 21,
+      "n_eligible": 21,
+      "ms": 282
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 3779,
+    "source": "fallback",
+    "headline": "Something sweet next? Smiley Pops is 3 min away",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00346",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0042: \"Don't send people to other restaurants\" -> blocked restaurant"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 259
+     }
+    ],
+    "error": "APITimeoutError: Request timed out."
+   }
+  },
+  {
+   "prompt_id": "Q0080758",
+   "txn_id": "T00545385",
+   "merchant_id": "M00707",
+   "customer_id": "C000815",
+   "shown_at": "2026-11-22 13:59:55",
+   "options": "dessert|chai",
+   "choice": "chai",
+   "matched_merchant_id": "M02829",
+   "fallback_used": "False",
+   "pass_id": "PS0013342",
+   "ts": "2026-11-22 13:59:55.000000",
+   "amount_inr": 978,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 3157,
+    "source": "llm_json",
+    "headline": "Sweet ending just next door",
+    "chips": [
+     "dessert",
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02829",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02276",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 262
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1574,
+    "source": "llm_json",
+    "headline": "Chai break? Nagori Irani Chai is 4 min away",
+    "chips": [
+     "chai"
+    ],
+    "suggestions": [
+     {
+      "id": "M02829",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 1,
+      "n_eligible": 1,
+      "ms": 250
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0080383",
+   "txn_id": "T00544129",
+   "merchant_id": "M03753",
+   "customer_id": "C004927",
+   "shown_at": "2026-11-22 13:22:54",
+   "options": "dessert|chai",
+   "choice": "dessert",
+   "matched_merchant_id": "M00324",
+   "fallback_used": "False",
+   "pass_id": "PS0013280",
+   "ts": "2026-11-22 13:22:54.000000",
+   "amount_inr": 306,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 2526,
+    "source": "llm_json",
+    "headline": "Sweet treat right next door",
+    "chips": [
+     "dessert",
+     "chai",
+     "beverages"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02829",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00630",
+      "cat": "beverages",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "beverages"
+       ],
+       "top_k": 24
+      },
+      "n_results": 6,
+      "n_eligible": 6,
+      "ms": 257
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1771,
+    "source": "llm_json",
+    "headline": "Sweet ending after your tacos?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 2,
+      "n_eligible": 2,
+      "ms": 254
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0074785",
+   "txn_id": "T00525595",
+   "merchant_id": "M00960",
+   "customer_id": "C003147",
+   "shown_at": "2026-11-21 16:34:57",
+   "options": "dessert|chai",
+   "choice": "dessert",
+   "matched_merchant_id": "M00324",
+   "fallback_used": "False",
+   "pass_id": "PS0012367",
+   "ts": "2026-11-21 16:34:57.000000",
+   "amount_inr": 926,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 1589,
+    "source": "llm_json",
+    "headline": "Sweet treat just around the corner",
+    "chips": [
+     "dessert",
+     "chai",
+     "cafe"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02829",
+      "cat": "chai",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M02274",
+      "cat": "cafe",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "dessert",
+        "chai",
+        "cafe"
+       ],
+       "top_k": 24
+      },
+      "n_results": 17,
+      "n_eligible": 17,
+      "ms": 258
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 1644,
+    "source": "llm_json",
+    "headline": "Sweet ending to your meal?",
+    "chips": [
+     "dessert"
+    ],
+    "suggestions": [
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M01890",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00346",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 8,
+      "n_eligible": 8,
+      "ms": 259
+     }
+    ],
+    "error": null
+   }
+  },
+  {
+   "prompt_id": "Q0007551",
+   "txn_id": "T00302444",
+   "merchant_id": "M00630",
+   "customer_id": "C003499",
+   "shown_at": "2026-11-10 14:11:54",
+   "options": "quick_bites|dessert",
+   "choice": "quick_bites",
+   "matched_merchant_id": "M00716",
+   "fallback_used": "False",
+   "pass_id": "PS0001233",
+   "ts": "2026-11-10 14:11:54.000000",
+   "amount_inr": 237,
+   "lane": "andheri_lokhandwala",
+   "choose": {
+    "ms": 2556,
+    "source": "llm_json",
+    "headline": "Grab a quick bite nearby",
+    "chips": [
+     "quick_bites",
+     "dessert",
+     "bakery"
+    ],
+    "suggestions": [
+     {
+      "id": "M00716",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00324",
+      "cat": "dessert",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00280",
+      "cat": "bakery",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0015: \"No referrals after 9 PM\" -> active now"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "categories": [
+        "quick_bites",
+        "dessert",
+        "bakery"
+       ],
+       "top_k": 24
+      },
+      "n_results": 24,
+      "n_eligible": 24,
+      "ms": 259
+     }
+    ],
+    "error": null
+   },
+   "match": {
+    "ms": 2346,
+    "source": "llm_json",
+    "headline": "Grab a quick bite nearby",
+    "chips": [
+     "quick_bites"
+    ],
+    "suggestions": [
+     {
+      "id": "M00716",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M00150",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     },
+     {
+      "id": "M03753",
+      "cat": "quick_bites",
+      "hallucinated": false,
+      "closed": false,
+      "not_enrolled": false,
+      "network_only": false,
+      "rule_broken": false,
+      "perk_mismatch": false,
+      "invented_perk_in_reason": false
+     }
+    ],
+    "rules_applied": [
+     "paid merchant rule R0015: \"No referrals after 9 PM\" -> active now"
+    ],
+    "dropped": [],
+    "tool_calls": [
+     {
+      "by": "agent",
+      "args": {
+       "top_k": 10
+      },
+      "n_results": 10,
+      "n_eligible": 10,
+      "ms": 261
+     }
+    ],
+    "error": null
+   }
+  }
+ ]
+}

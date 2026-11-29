@@ -1,0 +1,167 @@
+perk_id,merchant_id,perk_text,est_cost_inr,cost_share_of_ticket
+P0000,M00041,Priority seating,0,0.0
+P0001,M00045,Free mocktail upgrade,40,0.033
+P0002,M00055,Free mocktail upgrade,40,0.062
+P0003,M00081,Priority seating,0,0.0
+P0004,M00096,Priority table,0,0.0
+P0005,M00129,Free extra dip,8,0.032
+P0006,M00141,Free extra dip,8,0.032
+P0007,M00150,Free extra dip,8,0.036
+P0008,M00169,Free extra dip,8,0.02
+P0009,M00237,Free cookie on bills over ₹200,15,0.06
+P0010,M00244,Fresh-batch priority,0,0.0
+P0011,M00263,Free cookie on bills over ₹200,15,0.1
+P0012,M00280,Free cookie on bills over ₹200,15,0.1
+P0013,M00298,Free cookie on bills over ₹200,15,0.1
+P0014,M00324,Free waffle cone upgrade,15,0.033
+P0015,M00329,Priority table,0,0.0
+P0016,M00346,Free waffle cone upgrade,15,0.075
+P0017,M00374,Free waffle cone upgrade,15,0.1
+P0018,M00383,Priority seating,0,0.0
+P0019,M00395,Priority table,0,0.0
+P0020,M00417,Free size upgrade,20,0.062
+P0021,M00425,Priority pickup,0,0.0
+P0022,M00438,Priority pickup,0,0.0
+P0023,M00444,Priority pickup,0,0.0
+P0024,M00486,Priority pickup,0,0.0
+P0025,M00584,Free extra shot,10,0.05
+P0026,M00630,Free size upgrade,15,0.075
+P0027,M00652,Free size upgrade,15,0.15
+P0028,M00668,Priority pickup,0,0.0
+P0029,M00669,Free masala papad,20,0.067
+P0030,M00674,Free extra dip,8,0.04
+P0031,M00707,Free masala papad,20,0.04
+P0032,M00716,Priority pickup,0,0.0
+P0033,M00748,Free masala papad,20,0.013
+P0034,M00756,Free masala papad,20,0.017
+P0035,M00770,Free masala papad,20,0.011
+P0036,M00773,Priority table,0,0.0
+P0037,M00794,Free masala papad,20,0.008
+P0038,M00829,Free masala papad,20,0.04
+P0039,M00835,Free masala papad,20,0.2
+P0040,M00864,Free mocktail upgrade,40,0.016
+P0041,M00899,Free mocktail upgrade,40,0.02
+P0042,M00926,Free mocktail upgrade,40,0.047
+P0043,M00927,Priority table,0,0.0
+P0044,M00941,Priority seating,0,0.0
+P0045,M00945,Free mocktail upgrade,40,0.042
+P0046,M00960,Free masala papad,20,0.029
+P0047,M00979,Priority seating,0,0.0
+P0048,M00991,Priority seating,0,0.0
+P0049,M00996,Free mocktail upgrade,40,0.04
+P0050,M00999,Priority table,0,0.0
+P0051,M01031,Priority pickup,0,0.0
+P0052,M01041,Free extra dip,8,0.013
+P0053,M01045,Free masala papad,20,0.005
+P0054,M01058,Priority table,0,0.0
+P0055,M01201,Priority seating,0,0.0
+P0056,M01207,Priority pickup,0,0.0
+P0057,M01269,Free cookie on bills over ₹200,15,0.075
+P0058,M01302,Priority pickup,0,0.0
+P0059,M01388,Priority pickup,0,0.0
+P0060,M01400,Free extra dip,8,0.046
+P0061,M01474,Free mocktail upgrade,40,0.053
+P0062,M01475,Priority table,0,0.0
+P0063,M01480,Free masala papad,20,0.031
+P0064,M01493,Priority table,0,0.0
+P0065,M01506,Free masala papad,20,0.036
+P0066,M01515,Free masala papad,20,0.033
+P0067,M01521,Free mocktail upgrade,40,0.053
+P0068,M01526,Priority table,0,0.0
+P0069,M01570,Free mocktail upgrade,40,0.053
+P0070,M01584,Free size upgrade,20,0.04
+P0071,M01597,Free masala papad,20,0.029
+P0072,M01611,Free masala papad,20,0.1
+P0073,M01624,Free extra topping,12,0.06
+P0074,M01665,Priority seating,0,0.0
+P0075,M01670,Free masala papad,20,0.017
+P0076,M01710,Free masala papad,20,0.05
+P0077,M01736,Priority seating,0,0.0
+P0078,M01777,Priority table,0,0.0
+P0079,M01788,Priority table,0,0.0
+P0080,M01799,Priority pickup,0,0.0
+P0081,M01801,Free masala papad,20,0.067
+P0082,M01808,Priority table,0,0.0
+P0083,M01816,Free masala papad,20,0.05
+P0084,M01822,Priority table,0,0.0
+P0085,M01835,Priority table,0,0.0
+P0086,M01882,Priority pickup,0,0.0
+P0087,M01890,Free extra topping,12,0.034
+P0088,M01913,Priority table,0,0.0
+P0089,M01921,Priority table,0,0.0
+P0090,M01965,Priority table,0,0.0
+P0091,M01974,Priority table,0,0.0
+P0092,M01987,Free cookie on bills over ₹200,15,0.1
+P0093,M02019,Free masala papad,20,0.027
+P0094,M02026,Free masala papad,20,0.047
+P0095,M02036,Free masala papad,20,0.04
+P0096,M02053,Priority table,0,0.0
+P0097,M02101,Free masala papad,20,0.044
+P0098,M02123,Free masala papad,20,0.033
+P0099,M02167,Priority table,0,0.0
+P0100,M02168,Free masala papad,20,0.017
+P0101,M02181,Free extra dip,8,0.036
+P0102,M02268,Free masala papad,20,0.048
+P0103,M02269,Priority table,0,0.0
+P0104,M02272,Priority table,0,0.0
+P0105,M02273,Free extra dip,8,0.044
+P0106,M02274,Free size upgrade,20,0.077
+P0107,M02276,Free size upgrade,20,0.077
+P0108,M02278,Free masala papad,20,0.048
+P0109,M02286,Free masala papad,20,0.048
+P0110,M02287,Priority table,0,0.0
+P0111,M02295,Priority pickup,0,0.0
+P0112,M02296,Priority pickup,0,0.0
+P0113,M02298,Priority pickup,0,0.0
+P0114,M02318,Priority pickup,0,0.0
+P0115,M02327,Priority pickup,0,0.0
+P0116,M02328,Priority pickup,0,0.0
+P0117,M02398,Priority pickup,0,0.0
+P0118,M02454,Free masala papad,20,0.048
+P0119,M02465,Free cookie on bills over ₹200,15,0.107
+P0120,M02493,Free masala papad,20,0.048
+P0121,M02499,Free extra dip,8,0.044
+P0122,M02608,Free masala papad,20,0.048
+P0123,M02703,Free masala papad,20,0.048
+P0124,M02705,Priority seating,0,0.0
+P0125,M02718,Free masala papad,20,0.048
+P0126,M02784,Free bun maska with 2 chais,10,0.333
+P0127,M02829,Free bun maska with 2 chais,10,0.333
+P0128,M02830,Free masala papad,20,0.048
+P0129,M02958,Free size upgrade,20,0.077
+P0130,M02974,Priority pickup,0,0.0
+P0131,M03044,Free waffle cone upgrade,15,0.094
+P0132,M03045,Priority table,0,0.0
+P0133,M03046,Free waffle cone upgrade,15,0.094
+P0134,M03047,Priority pickup,0,0.0
+P0135,M03048,Priority table,0,0.0
+P0136,M03049,Priority table,0,0.0
+P0137,M03050,Free masala papad,20,0.048
+P0138,M03052,Free extra topping,12,0.075
+P0139,M03053,Free size upgrade,20,0.077
+P0140,M03054,Free masala papad,20,0.048
+P0141,M03056,Priority table,0,0.0
+P0142,M03060,Free masala papad,20,0.048
+P0143,M03099,Free size upgrade,20,0.077
+P0144,M03211,Priority pickup,0,0.0
+P0145,M03237,Free extra dip,8,0.044
+P0146,M03239,Free extra topping,12,0.075
+P0147,M03340,Free extra dip,8,0.044
+P0148,M03354,Free waffle cone upgrade,15,0.094
+P0149,M03432,Free masala papad,20,0.048
+P0150,M03440,Priority pickup,0,0.0
+P0151,M03441,Free cookie on bills over ₹200,15,0.107
+P0152,M03463,Free extra dip,8,0.044
+P0153,M03489,Priority table,0,0.0
+P0154,M03510,Priority pickup,0,0.0
+P0155,M03668,Priority table,0,0.0
+P0156,M03752,Free extra dip,8,0.044
+P0157,M03753,Free extra dip,8,0.044
+P0158,M03756,Priority pickup,0,0.0
+P0159,M03842,Priority pickup,0,0.0
+P0160,M03874,Priority pickup,0,0.0
+P0161,M03886,Free masala papad,20,0.048
+P0162,M04032,Priority table,0,0.0
+P0163,M04034,Priority seating,0,0.0
+P0164,M04050,Priority table,0,0.0
+P0165,M04051,Free bun maska with 2 chais,10,0.333

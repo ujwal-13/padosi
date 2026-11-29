@@ -1,0 +1,4 @@
+4069 merchants, 150 with review snippets
+embedder=fastembed:BAAI/bge-small-en-v1.5 dim=384
+building 'padosi_merchants__20261129_125806' (live 'padosi_merchants' keeps serving: padosi_merchants)
+alias 'padosi_merchants' -> 'padosi_merchants__20261129_125806'
