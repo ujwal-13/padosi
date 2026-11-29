@@ -95,3 +95,36 @@ export async function payments(cid: string, opts: { period?: string; limit?: num
                         WHERE ${where} ORDER BY t.ts DESC LIMIT $${args.length}`, args);
   return { customer_id: cid, period, range, payments: rows, note: 'Simulated Paytm payments (demo data).' };
 }
+
+/** What Padosi passes saved the customer: the estimated value of each free perk they actually redeemed
+ *  (perks.est_cost_inr; perks are extras, never price cuts). Period filters on the redemption time. */
+export async function savings(cid: string, opts: { period?: string; as_of?: string }) {
+  const period = opts.period ?? 'all';
+  const range = customerRange(period, opts.as_of);
+  const rows = await q(`SELECT p.pass_id, p.pass_code, p.redeemed_at, p.redeemed_amount_inr AS spent_inr, p.perk_text AS perk,
+                               pk.est_cost_inr AS saved_inr, p.to_merchant_id AS merchant_id, m.name AS merchant_name,
+                               m.category, fm.name AS suggested_after
+                        FROM v_passes p
+                        LEFT JOIN perks pk ON pk.perk_id = p.perk_id
+                        LEFT JOIN merchants m ON m.merchant_id = p.to_merchant_id
+                        LEFT JOIN merchants fm ON fm.merchant_id = p.from_merchant_id
+                        WHERE p.customer_id = $1 AND p.status = 'redeemed' AND p.redeemed_at >= $2 AND p.redeemed_at < $3
+                        ORDER BY p.redeemed_at DESC`, [cid, range.from, range.to]);
+  const items = rows.map((r: any) => ({ ...r, saved_inr: Number(r.saved_inr ?? 0) }));
+  const total = items.reduce((a: number, r: any) => a + r.saved_inr, 0);
+  const byShop = new Map<string, { merchant_id: string; merchant_name: string; passes_used: number; saved_inr: number }>();
+  for (const r of items) {
+    const k = r.merchant_id;
+    const cur = byShop.get(k) ?? { merchant_id: k, merchant_name: r.merchant_name, passes_used: 0, saved_inr: 0 };
+    cur.passes_used += 1;
+    cur.saved_inr += r.saved_inr;
+    byShop.set(k, cur);
+  }
+  return {
+    customer_id: cid, period, range,
+    total_saved_inr: total, passes_used: items.length,
+    by_shop: [...byShop.values()].sort((a, b) => b.saved_inr - a.saved_inr),
+    items,
+    note: 'Estimated value of the free perks you got with Padosi passes (simulated demo data).',
+  };
+}

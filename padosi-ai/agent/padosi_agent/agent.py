@@ -25,6 +25,8 @@ from typing import Any
 import openai
 
 from . import config, llm, search_client
+from .habits import Habits
+from .habits import habits as habits_for
 from .profile import Profile, history
 from .schemas import Chip, LLMAnswer, SuggestEnvelope, SuggestMeta, SuggestRequest, Suggestion
 from .timeutil import daypart, parse_at
@@ -130,12 +132,19 @@ class Run:
         self.meta = SuggestMeta(source="fallback", model=config.LLM_MODEL if config.LLM_TOOL_MODE != "off" else None)
         f_paid = _POOL.submit(search_client.get_merchant, req.paid_merchant_id)
         f_hist = _POOL.submit(history)
+        # the customer's own payment habits (what they do next after this kind of shop), fetched in parallel
+        f_habits = _POOL.submit(habits_for, req.customer_id, self.at.replace(tzinfo=None) if self.at.tzinfo else self.at)
         # chips don't depend on the paid merchant's facts: fetch them at the same time
         self._f_chips = None if req.chosen_category else _POOL.submit(
             search_client.categories_next, req.paid_merchant_id, self.at.isoformat())
         self.paid = f_paid.result() or {}
         h = f_hist.result()
         self.profile: Profile | None = h.profile(req.customer_id, self.at) if h else None
+        try:
+            self.habits: Habits | None = f_habits.result(timeout=3.5)
+        except Exception:  # noqa: BLE001 - habits are a bonus
+            self.habits = None
+        self.habit_reason: str | None = None
         name = self.paid.get("name") or req.paid_merchant_id
         for r in self.paid.get("referral_rules") or []:  # always show the owner's own words in the app
             if r.get("rule_text"):
@@ -298,8 +307,21 @@ class Run:
                 self.search({"top_k": 15}, by="agent_any")
                 self.chip_prior = {}
             present = {h["category"] for h in self.pool.values()}
-            order = sorted((c for c in self.chip_prior if c in present),
-                           key=lambda c: -(self.chip_prior[c] + 0.02 * (self.profile.category_share(c) if self.profile else 0)))
+            cur = self.paid.get("category", "")
+            hb = self.habits
+
+            def cat_score(c: str) -> float:
+                # this customer's own "what next" habit blended with the city-wide prior (habits.py)
+                if hb:
+                    return hb.score(cur, c, self.chip_prior[c])
+                return self.chip_prior[c] + 0.02 * (self.profile.category_share(c) if self.profile else 0)
+
+            order = sorted((c for c in self.chip_prior if c in present), key=lambda c: -cat_score(c))
+            if hb and order:
+                self.habit_reason = hb.reason(cur, order[0], LABELS)
+                self.meta.tool_calls.append({"by": "habits", "args": {"after": cur},
+                                             "n_results": hb.payments,
+                                             "scores": {c: round(cat_score(c), 3) for c in order[:4]}})
             if self.req.user_query:  # what they asked for comes first
                 asked = [h["category"] for h in self.pool.values() if h.get("semantic")]
                 asked = sorted(set(asked), key=lambda c: -max(h.get("semantic") or 0 for h in self.pool.values() if h["category"] == c))
@@ -351,6 +373,9 @@ class Run:
             s = pr.summary(names)
             if s:
                 lines.append("Customer history: " + s)
+        if self.habit_reason:
+            lines.append(f"Payment habit: {self.habit_reason}. That is why this category leads; you may mention it "
+                         "briefly in the headline (e.g. 'Coffee after your meal, like usual?').")
         if self.rules_applied:
             lines.append("Owner rules in force: " + "; ".join(self.rules_applied[:4]))
         return "\n".join(lines)
