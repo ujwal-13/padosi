@@ -205,6 +205,44 @@ _Last updated: 2026-11-29 13:40 IST (padosi-backend)_
   - `npm run smoke -- --casserts` (13:22) → **ALL PASSED in 19.4s**, source=agent, latency 5.2 s, Casserts first. A run just before it fell back locally after 0.9 s while the agent was briefly unreachable; the fallback worked.
 - **Unverified:** latency under load (live agent took 17–37 s per call, and one call hit the 40 s fallback); two phones redeeming the same pass at the same moment (the row lock is in place but untested); recommendations for lane merchants other than Casserts.
 
+## padosi-backend-dashboard — merchant dashboard APIs v1.4 (`padosi-ai/backend/src/dashboardApi.ts`)
+_Last updated: 2026-11-29 18:45 IST (backend v1.4 session)_
+- **Done:**
+  - ✅ API.md **v1.4** contracts (commit 156757b), implemented and live on :3000 (commit 8343a38).
+  - ✅ `GET /merchant/forecast?period=week|month`: actual to date + projected period total, low/high band, daily series. Method: same-weekday average of the previous 4 weeks × run rate (period's last ≤7 completed days vs their own 4-week same-weekday baseline, clamped 0.5–1.5). Uses only `transactions` + `v_visits`. Stored in `merchant_revenue_forecasts`, reused < 10 min (`refresh=1` forces).
+  - ✅ `GET /merchant/forecast/history?period=week`: stored snapshots, newest first.
+  - ✅ `GET /merchant/referrals/earnings?period=today|week|month`: referrals I sent / received per visit, totals, per-partner rollups. Totals equal `/merchant/money`.
+  - ✅ `GET/PATCH /merchant/settings`: profile, hours (split-shift `slots`), perk text/active, referral prefs, notifications, payout (SIMULATED). New `merchant_settings` table. Name/address/category/hours/perk write through to `merchants`/`merchant_hours`/`perks`, so `/merchant/me` and `/merchants/:id` stay consistent. `perk.active:false` → category default perk (`perk_of`). `accept_referrals:false` blocks passes to the shop (`blockedPartners` → `partner_paused`). `default_daily_limit` applies to partners without their own limit. Bad input → `400 bad_settings` with the field named.
+  - ✅ Demo re-seed (`wipeDemo`) also clears M9* rows from the two new tables.
+- **Doing now:** —
+- **Unverified:** the search/agent services read perks/hours from seed CSVs, so settings edits show in backend-sourced data (`/merchant/me`, `/merchants/:id`, pass issuance, local fallback) but not inside agent-picked suggestion text until those services reload. `max_walk_min` and notifications are stored only.
+- **Evidence:**
+  `curl -H "X-Merchant-Id: M90001" localhost:3000/merchant/forecast?period=week` (trimmed):
+  ```json
+  {"range":{"to":"2026-11-30 00:00:00","from":"2026-11-23 00:00:00"},"forecast_id":5,"cached":true,"generated_at":"2026-11-29 18:28:14","actual_to_date":{"net_inr":107157.1,"transactions":321,"padosi_net_inr":14011.1,"referral_visits":44,"total_sales_inr":107992,"platform_fees_inr":220,"referral_sales_inr":14846,"commission_paid_inr":742.3,"commission_earned_inr":127.4}}
+  {"projected_total":{"net_inr":117177.76,"padosi_net_inr":15303.76,"referral_visits":49,"total_sales_inr":118082,"platform_fees_inr":245,"referral_sales_inr":16208,"commission_paid_inr":810.39,"commission_earned_inr":151.15},"low":{"net_inr":115898.76,"total_sales_inr":116803},"high":{"net_inr":118456.76,"total_sales_inr":119361},"run_rate":0.92}
+  [{"date":"2026-11-28","kind":"actual","actual_inr":13167,"amount_inr":13167,"projected_inr":null,"referral_sales_inr":1508},{"date":"2026-11-29","kind":"partial","actual_inr":7190,"amount_inr":17280,"projected_inr":17280,"referral_sales_inr":2896}]
+  ```
+
+  Cross-check (live :3000) against `/merchant/money` and `/merchant/referrals/earnings`, same period:
+
+  | merchant | period | actual sales | projected (low–high) | run rate | referral sales | comm. earned | comm. paid | fees | padosi net (= money.net_inr) | all three agree |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | M90001 | week | ₹107992 | ₹118082 (116803–119361) | 0.92 | 14846 | 127.4 | 742.3 | 220 | 14011.1 (14011.1) | yes |
+  | M90001 | month | ₹520859 | ₹546284 (544483–548085) | 0.91 | 85408 | 806.45 | 4270.4 | 1265 | 80679.05 (80679.05) | yes |
+  | M90004 | week | ₹177800 | ₹189266 (183656–194876) | 1.04 | 802 | 346.55 | 40.1 | 5 | 1103.45 (1103.45) | yes |
+  | M90004 | month | ₹772764 | ₹809052 (802676–815428) | 1 | 6108 | 2034.25 | 305.4 | 45 | 7791.85 (7791.85) | yes |
+
+  `/merchant/referrals/earnings?period=week` (M90001): totals, top partner, newest referral I sent:
+  ```json
+  {"sent_by_me":{"passes_issued":29,"paid_visits":14,"partner_sales_inr":2548,"commission_earned_inr":127.4},"sent_to_me":{"passes_issued":89,"paid_visits":44,"sales_inr":14846,"commission_paid_inr":742.3,"platform_fees_inr":220},"net_commission_inr":-834.9}
+  {"merchant_id":"M90004","name":"Spice Route Kitchen","sent_by_me":{"passes_issued":2,"paid_visits":1,"partner_sales_inr":802,"commission_earned_inr":40.1},"sent_to_me":{"passes_issued":32,"paid_visits":20,"sales_inr":6931,"commission_paid_inr":346.55,"platform_fees_inr":100},"net_commission_inr":-406.45}
+  {"txn_id":"TL72500005","ts":"2026-11-29 17:05:20","pass_id":"PL8ED701A0","pass_issued_at":"2026-11-29 17:04:39","customer_id":"C900001","partner_merchant_id":"M90002","partner_name":"Mulund Chai Junction","amount_spent_inr":30,"commission_earned_inr":1.5}
+  ```
+
+  `/merchant/forecast/history?period=week` (M90001): 2 stored snapshots; newest `{"forecast_id":5,"generated_at":"2026-11-29 18:28:14","period_start":"2026-11-23","period_end":"2026-11-30","actual_total_sales_inr":107992,"projected_total_sales_inr":118082,"low_total_sales_inr":116803,"high_total_sales_inr":119361,"projected_net_inr":117177.76,"projected_referral_sales_inr":16208,"projected_commission_earned_inr":151.15,"run_rate":0.92}`
+  - PATCH validation (live): `{"referrals":{"max_walk_min":99}}` → `400 {"error":"bad_settings","message":"referrals.max_walk_min must be a whole number 1-30"}`; overlapping slots → `400 hours[1].slots overlap`; unknown key → `400 Unknown field foo`. Round trip on M90004 (rename, close Sunday, perk off, accept_referrals off) showed up in `/merchant/me` (perk fell back to `PDEF-restaurant`), `/merchants/M90004` and `blockedPartners('M90001')` → `partner_paused`. M90004 was restored to its seed values afterwards.
+
 ## padosi-app — Flutter app (`padosi-ai/app/`)
 _Last updated: 2026-11-29 15:02 IST_
 - **Done:**
