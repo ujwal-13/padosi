@@ -220,7 +220,34 @@ def _stream_iter(msgs: list[dict], timeout: float):
     return gen()
 
 
-_FILLER = {"en": "Let me check.", "hi": "एक सेकंड, देखती हूँ।", "hinglish": "Ek second, dekhti hoon."}
+FILLER_AFTER_S = float(voice_env("VOICE_FILLER_AFTER_S", "2.5"))
+# (topic regex, {lang: [variants]}); a variant is picked by turn number so it doesn't repeat back to back
+_FILLERS = [
+    (re.compile(r"sav|bach|बच", re.I),
+     {"en": ["Adding up your savings.", "Checking what your passes saved you."],
+      "hi": ["आपकी बचत जोड़ रही हूँ।", "पास से हुई बचत देख रही हूँ।"],
+      "hinglish": ["Aapki savings jod rahi hoon.", "Passes ki bachat dekh rahi hoon."]}),
+    (re.compile(r"pass", re.I),
+     {"en": ["Looking at your passes."], "hi": ["आपके पास देख रही हूँ।"], "hinglish": ["Aapke passes dekh rahi hoon."]}),
+    (re.compile(r"last|recent|latest|pichl|aakhri|पिछल|आख़िर|आखिर", re.I),
+     {"en": ["Pulling up your recent payments.", "Looking at your latest payments."],
+      "hi": ["आपके हाल के पेमेंट देख रही हूँ।"], "hinglish": ["Recent payments dekh rahi hoon."]}),
+    (re.compile(r"spen|spent|kharch|खर्च|total|kitna|कितना", re.I),
+     {"en": ["Adding up your payments.", "Totting that up.", "Checking your spends."],
+      "hi": ["आपके पेमेंट जोड़ रही हूँ।", "हिसाब लगा रही हूँ।"],
+      "hinglish": ["Payments jod rahi hoon.", "Hisaab laga rahi hoon."]}),
+    (re.compile(r"next|go|jaa|जा|dessert|chai|coffee|khaana|खाना", re.I),
+     {"en": ["Looking for a good spot nearby."], "hi": ["पास में अच्छी जगह ढूँढ रही हूँ।"],
+      "hinglish": ["Paas mein achhi jagah dhoondh rahi hoon."]}),
+]
+
+
+def _filler(text: str, lang: str, turn: int) -> str:
+    for rx, by_lang in _FILLERS:
+        if rx.search(text or ""):
+            opts = by_lang.get(lang) or by_lang["en"]
+            return opts[turn % len(opts)]
+    return ""  # nothing specific to say: stay quiet rather than a canned "one second"
 
 
 async def answer_stream(s: vs.VoiceSession, history: list[dict], meta: dict | None = None):
@@ -289,13 +316,11 @@ async def answer_stream(s: vs.VoiceSession, history: list[dict], meta: dict | No
     known: set[float] = set()  # ONLY this turn's tool results count for the number guard
     used_tools: list[str] = []
     mode, said, llm_ms, first_ms = "llm", [], 0.0, None
-    # speak at once while the tools run, so the customer hears something in well under a second
-    filler = _FILLER.get(lang, _FILLER["en"])
-    first_ms = (time.perf_counter() - t0) * 1000
-    yield filler
-    try:
-        deadline = time.perf_counter() + LLM_TIMEOUT
-        final_text = None
+    deadline = time.perf_counter() + LLM_TIMEOUT
+    llm_acc = [0.0]
+
+    async def tool_phase() -> str | None:
+        """LLM picks tools, tools run (in parallel); returns final text if no tool was needed, else None."""
         for rnd in range(MAX_TOOL_ROUNDS):
             left = deadline - time.perf_counter()
             if left < 1:
@@ -303,12 +328,11 @@ async def answer_stream(s: vs.VoiceSession, history: list[dict], meta: dict | No
             t1 = time.perf_counter()
             resp = await asyncio.to_thread(llm.chat, msgs, tools=tools.SCHEMAS,
                                            tool_choice="required" if rnd == 0 else "auto", max_tokens=400, timeout=left)
-            llm_ms += (time.perf_counter() - t1) * 1000
+            llm_acc[0] += (time.perf_counter() - t1) * 1000
             msg = resp.choices[0].message
             calls = getattr(msg, "tool_calls", None) or []
             if not calls:
-                final_text = msg.content or ""
-                break
+                return msg.content or ""
             msgs.append({"role": "assistant", "content": msg.content or "",
                          "tool_calls": [{"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments}} for c in calls]})
             jobs = []
@@ -323,6 +347,19 @@ async def answer_stream(s: vs.VoiceSession, history: list[dict], meta: dict | No
                 used_tools.append(c.function.name)
                 _numbers(out, known)
                 msgs.append({"role": "tool", "tool_call_id": c.id, "content": json.dumps(out, ensure_ascii=False)})
+        return None
+
+    try:
+        task = asyncio.create_task(tool_phase())
+        # only if the data takes a while, say a short, topic-specific acknowledgement (never a fixed phrase)
+        done, _ = await asyncio.wait({task}, timeout=FILLER_AFTER_S)
+        if not done:
+            filler = _filler(user_red, lang, s.turns)
+            if filler:
+                first_ms = (time.perf_counter() - t0) * 1000
+                yield filler
+        final_text = await task
+        llm_ms = llm_acc[0]
 
         async def deltas():
             if final_text is not None:

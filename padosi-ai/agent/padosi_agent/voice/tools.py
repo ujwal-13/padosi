@@ -38,6 +38,12 @@ SCHEMAS = [
         "parameters": {"type": "object", "properties": {
             "status": {"type": "string", "enum": ["active", "redeemed", "expired"]}}}}},
     {"type": "function", "function": {
+        "name": "get_my_savings",
+        "description": "How much the customer SAVED with Padosi passes: estimated value of the free perks they "
+                       "redeemed (perks are extras, not discounts), per period, with the shops and perks.",
+        "parameters": {"type": "object", "properties": {
+            "period": {"type": "string", "enum": PERIODS, "description": "default all = since they started"}}}}},
+    {"type": "function", "function": {
         "name": "suggest_next_stop",
         "description": "Suggest a nearby partner shop to visit next (with its perk), from where the customer last paid.",
         "parameters": {"type": "object", "properties": {
@@ -113,8 +119,17 @@ async def suggest_next_stop(cid: str, category: str | None = None) -> dict:
                              "reason": s.reason, "pass_ready": s.pass_ready} for s in env.suggestions[:3]]}
 
 
+async def get_my_savings(cid: str, period: str = "all") -> dict:
+    d = await _get(cid, "/me/savings", {"period": period})
+    return {"period": d.get("period"), "total_saved_inr": d.get("total_saved_inr"), "passes_used": d.get("passes_used"),
+            "by_shop": [{k: b[k] for k in ("merchant_name", "passes_used", "saved_inr")} for b in d.get("by_shop", [])[:4]],
+            "recent": [{"shop": i.get("merchant_name"), "perk": i.get("perk"), "saved_inr": i.get("saved_inr"),
+                        "when": i.get("redeemed_at")} for i in d.get("items", [])[:3]],
+            "note": "estimated value of free perks; simulated data"}
+
+
 FUNCS = {"get_spend_summary": get_spend_summary, "list_recent_payments": list_recent_payments,
-         "get_my_passes": get_my_passes, "suggest_next_stop": suggest_next_stop}
+         "get_my_passes": get_my_passes, "get_my_savings": get_my_savings, "suggest_next_stop": suggest_next_stop}
 
 
 async def call(cid: str, name: str, args: dict) -> dict:
