@@ -68,7 +68,7 @@ async function partnerRows(me: string, only?: string) {
      SELECT * FROM (SELECT m.merchant_id, m.name, m.category, m.enrolled, round(ST_Distance(me.geom, m.geom))::int AS distance_m,
             coalesce(pp.walk_min, round((ST_Distance(me.geom, m.geom) / 76)::numeric, 1)) AS walk_min,
             is_open(m.merchant_id, ${NOW_IST}) AS open_now, (SELECT perk_text FROM perk_of(m.merchant_id)) AS perk_text,
-            coalesce(mine.paused, false) AS paused, coalesce(mine.daily_limit, $2) AS daily_limit,
+            coalesce(mine.paused, false) AS paused, coalesce(mine.daily_limit, (SELECT default_daily_limit FROM merchant_settings WHERE merchant_id = $1), $2) AS daily_limit,
             coalesce(theirs.paused, false) AS they_paused_me, coalesce(pp.match_score, 0) AS match_score,
             (SELECT count(*)::int FROM v_visits v, wk WHERE v.to_merchant_id = $1 AND v.from_merchant_id = m.merchant_id AND v.ts >= wk.since) AS wk_in,
             (SELECT count(*)::int FROM v_visits v, wk WHERE v.from_merchant_id = $1 AND v.to_merchant_id = m.merchant_id AND v.ts >= wk.since) AS wk_out

@@ -68,16 +68,20 @@ export async function blockedPartners(paidId: string): Promise<Map<string, strin
     `WITH s AS (SELECT * FROM partner_settings WHERE merchant_id = $1 OR partner_id = $1),
           today AS (SELECT to_merchant_id, count(*)::int n FROM v_passes
                     WHERE from_merchant_id = $1 AND issued_at >= date_trunc('day', ${NOW_IST}) GROUP BY 1)
-     SELECT x.pid, bool_or(x.i_paused) i_paused, bool_or(x.they_paused) they_paused, max(x.lim) lim, max(t.n) n FROM (
+     SELECT x.pid, bool_or(x.i_paused) i_paused, bool_or(x.they_paused) they_paused, max(x.lim) lim, max(t.n) n,
+            bool_or(ms.accept_referrals = false) no_accept, max(ms.default_daily_limit) dlim FROM (
        SELECT partner_id pid, paused i_paused, false they_paused, NULL::int lim FROM s WHERE merchant_id = $1
        UNION ALL SELECT merchant_id, false, paused, daily_limit FROM s WHERE partner_id = $1
-       UNION ALL SELECT to_merchant_id, false, false, NULL FROM today) x
-     LEFT JOIN today t ON t.to_merchant_id = x.pid GROUP BY x.pid`, [paidId]);
+       UNION ALL SELECT to_merchant_id, false, false, NULL FROM today
+       UNION ALL SELECT merchant_id, false, false, NULL FROM merchant_settings
+                 WHERE (NOT accept_referrals OR default_daily_limit IS NOT NULL) AND merchant_id <> $1) x
+     LEFT JOIN today t ON t.to_merchant_id = x.pid
+     LEFT JOIN merchant_settings ms ON ms.merchant_id = x.pid GROUP BY x.pid`, [paidId]);
   const out = new Map<string, string>();
   for (const r of rows) {
     if (r.i_paused) out.set(r.pid, 'partner_paused');
-    else if (r.they_paused) out.set(r.pid, 'partner_paused');
-    else if ((r.n ?? 0) >= (r.lim ?? config.defaultDailyLimit)) out.set(r.pid, 'daily_limit_reached');
+    else if (r.they_paused || r.no_accept) out.set(r.pid, 'partner_paused'); // no_accept: receiver turned referrals off (settings)
+    else if ((r.n ?? 0) >= (r.lim ?? r.dlim ?? config.defaultDailyLimit)) out.set(r.pid, 'daily_limit_reached');
   }
   return out;
 }

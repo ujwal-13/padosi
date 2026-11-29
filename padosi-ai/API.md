@@ -240,10 +240,10 @@ A forecast is computed only from this shop's `transactions` (SUCCESS) and paid r
  "projected_total":{"total_sales_inr":24900,"referral_sales_inr":10300,"referral_visits":31,
    "commission_earned_inr":180.5,"commission_paid_inr":515.0,"platform_fees_inr":155,
    "padosi_net_inr":9810.5,"net_inr":24410.5,
-   "method":"Remaining days = average of the same weekday over the previous 4 weeks, scaled by this period's run rate (1.08 = completed days vs their same-weekday average, clamped 0.5-1.5). Actual sales so far + projection for the rest."},
+   "method":"Remaining days = average of the same weekday over the previous 4 weeks, scaled by this period's run rate (1.08 = the period's last 6 completed day(s) vs the same weekday in the 4 weeks before each, clamped 0.5-1.5). Actual sales so far + projection for the rest."},
  "low":{"total_sales_inr":23700,"net_inr":23210.5},
  "high":{"total_sales_inr":26100,"net_inr":25610.5},
- "run_rate":1.08,"days_elapsed":6,"days_remaining":1,"history_weeks":4,
+ "run_rate":1.08,"days_elapsed":6,"days_remaining":0,"history_weeks":4,
  "daily":[{"date":"2026-11-23","kind":"actual","amount_inr":3120,"actual_inr":3120,"projected_inr":null,"referral_sales_inr":1260},
           {"date":"2026-11-29","kind":"partial","amount_inr":3500,"actual_inr":2950,"projected_inr":3500,"referral_sales_inr":1100},
           {"date":"2026-11-30","kind":"projected","amount_inr":3400,"actual_inr":null,"projected_inr":3400,"referral_sales_inr":1400}]}
@@ -258,6 +258,8 @@ A forecast is computed only from this shop's `transactions` (SUCCESS) and paid r
 - `daily[]`: one row per day of the period. `kind`: `actual` (past day), `partial` (today: `actual_inr` so far,
   `projected_inr` = expected full day, `amount_inr` = the larger), `projected` (future day). Plot `amount_inr`.
   `referral_sales_inr` is actual for past days, projected for future days.
+- `days_elapsed` = completed days of the period, `days_remaining` = full days after today (today itself is `partial`).
+  `run_rate` = the period's last ≤7 completed days vs the same weekday in the 4 weeks before each (1 if none yet).
 - `400 bad_period` for anything other than `week|month`.
 
 `GET /merchant/forecast/history?period=week&limit=50` — stored snapshots, newest first (so the chart can show how the projection moved):
@@ -298,7 +300,9 @@ Optional `period_start=YYYY-MM-DD` keeps only snapshots for that period. `limit`
 ```json
 {"merchant_id":"M90001",
  "profile":{"display_name":"Casserts","phone":null,"address":"...","locality":"Mulund West","category":"dessert","description":null},
- "hours":[{"dow":0,"closed":false,"open":"11:00","close":"23:00","past_midnight":false},{"dow":6,"closed":true,"open":null,"close":null,"past_midnight":false}],
+ "hours":[{"dow":0,"closed":false,"open":"12:00","close":"23:59","past_midnight":false,
+           "slots":[{"open":"12:00","close":"15:30","past_midnight":false},{"open":"19:00","close":"23:59","past_midnight":false}]},
+          {"dow":6,"closed":true,"open":null,"close":null,"past_midnight":false,"slots":[]}],
  "perk":{"perk_id":"P9001","text":"Free extra scoop","active":true,"is_default":false},
  "referrals":{"accept_referrals":true,"default_daily_limit":20,"max_walk_min":8},
  "notifications":{"daily_summary":true,"new_referral_alerts":true},
@@ -306,13 +310,15 @@ Optional `period_start=YYYY-MM-DD` keeps only snapshots for that period. `limit`
  "categories":["restaurant","quick_bites","cafe","chai","dessert","bakery","bar","beverages"],
  "updated_at":"2026-11-29 18:40:00"}
 ```
-`hours` always has 7 rows, dow 0 = Monday. `close` may be past midnight (e.g. `"01:30"` with `past_midnight:true`).
+`hours` always has 7 rows, dow 0 = Monday. `slots` = the real opening slots (split shifts, e.g. lunch + dinner);
+`open`/`close` = first open / last close of the day. `close` may be past midnight (e.g. `"01:30"` with `past_midnight:true`).
 `updated_at` is `null` until the first PATCH.
 
 `PATCH /merchant/settings` — send any subset (deep-merged); returns the full settings object as above.
 ```json
 {"profile":{"display_name":"Casserts Mulund","phone":"+91 98200 12345","description":"Waffles & sundaes"},
- "hours":[{"dow":0,"open":"11:00","close":"23:30"},{"dow":1,"closed":true}],
+ "hours":[{"dow":0,"open":"11:00","close":"23:30"},{"dow":1,"closed":true},
+          {"dow":2,"slots":[{"open":"12:00","close":"15:30"},{"open":"19:00","close":"23:59"}]}],
  "perk":{"text":"Free extra scoop","active":false},
  "referrals":{"accept_referrals":false,"default_daily_limit":12,"max_walk_min":6},
  "notifications":{"daily_summary":false},
@@ -320,8 +326,9 @@ Optional `period_start=YYYY-MM-DD` keeps only snapshots for that period. `limit`
 ```
 Validation (`400 {"error":"bad_settings","message":"..."}`): `display_name` 2–80 chars; `phone` null or 10–15 digits
 (`+`, spaces, `-` allowed); `category` one of `categories`; `description` null or ≤ 300 chars; `address`/`locality` ≤ 200;
-`hours[]` items need `dow` 0–6 and either `closed:true` or `open`/`close` as `HH:MM` (close earlier than open = past
-midnight); only the days you send change; `perk.text` 3–80 chars; `default_daily_limit` integer 0–100;
+`hours[]` items need `dow` 0–6 and either `closed:true`, `open`/`close` as `HH:MM` (one slot), or `slots` (1–4
+non-overlapping `{open, close}`); close earlier than open = past midnight; only the days you send change, and a day you
+send is replaced completely (send `slots` to keep a split shift); `perk.text` 3–80 chars; `default_daily_limit` integer 0–100;
 `max_walk_min` integer 1–30; booleans must be booleans; `upi_id` null or `name@handle`;
 `settlement_frequency` `daily|weekly|monthly`. Unknown keys → 400.
 

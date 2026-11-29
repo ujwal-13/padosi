@@ -76,6 +76,8 @@ export async function wipeDemo(c: pg.PoolClient) {
   for (const t of ['merchant_hours', 'hourly_busyness', 'perks', 'referral_rules', 'partner_settings', 'recommendations'])
     await c.query(`DELETE FROM ${t} WHERE merchant_id LIKE 'M9%'`);
   await c.query(`DELETE FROM partner_settings WHERE partner_id LIKE 'M9%'`);
+  for (const t of ['merchant_settings', 'merchant_revenue_forecasts']) // v1.4 tables (may not exist yet on a fresh setup)
+    if ((await c.query(`SELECT to_regclass($1) r`, [t])).rows[0].r) await c.query(`DELETE FROM ${t} WHERE merchant_id LIKE 'M9%'`);
   await c.query(`DELETE FROM partner_pairs WHERE merchant_a LIKE 'M9%' OR merchant_b LIKE 'M9%'`);
   await c.query(`DELETE FROM customers WHERE customer_id LIKE 'C9%'`);
   await c.query(`DELETE FROM merchants WHERE merchant_id LIKE 'M9%'`);

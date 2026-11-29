@@ -7,9 +7,10 @@ import { MERCHANT_CARD, merchantFull, getMerchant } from './merchants.js';
 import { startNextStop, getSession, liveSession } from './nextstop.js';
 import { issuePass, pay, myPasses, passOut, passById, ensureCustomer } from './passes.js';
 import { summary, money, partners, partnerDetail, setPartner } from './merchantApi.js';
+import { forecast, forecastHistory, referralEarnings, getSettings, patchSettings } from './dashboardApi.js';
 import * as reco from './recommend.js';
 import { listRules, addRule, deleteRule } from './rules.js';
-import { spend, payments } from './customerApi.js';
+import { spend, payments, savings } from './customerApi.js';
 import { seedDemo, DEMO_MERCHANT_ID, DEMO_CUSTOMER_ID } from './demoSeed.js';
 
 const app = Fastify({ logger: { level: 'info', transport: undefined }, disableRequestLogging: false });
@@ -183,6 +184,12 @@ app.get('/me/payments', async (req) => {
   const qq = Q(req);
   return payments(cid, { period: qq.period, limit: qq.limit, category: qq.category || undefined, merchant: qq.merchant || undefined, as_of: qq.as_of });
 });
+// What Padosi passes saved the customer (value of redeemed perks). App + voice agent.
+app.get('/me/savings', async (req) => {
+  const cid = await customer(req);
+  const qq = Q(req);
+  return savings(cid, { period: qq.period, as_of: qq.as_of });
+});
 
 app.get('/passes/:code', async (req) => {
   const code = String(P(req).code).toUpperCase();
@@ -195,6 +202,12 @@ app.get('/passes/:code', async (req) => {
 app.get('/merchant/me', async (req) => merchantFull(await merchant(req)));
 app.get('/merchant/summary', async (req) => summary(await merchant(req), Q(req).period ?? 'today', Q(req).as_of));
 app.get('/merchant/money', async (req) => money(await merchant(req), Q(req).period ?? 'month', Q(req).as_of));
+// v1.4 dashboard
+app.get('/merchant/forecast', async (req) => forecast(await merchant(req), Q(req).period, ['1', 'true'].includes(String(Q(req).refresh))));
+app.get('/merchant/forecast/history', async (req) => forecastHistory(await merchant(req), Q(req).period, Q(req).period_start, Q(req).limit));
+app.get('/merchant/referrals/earnings', async (req) => referralEarnings(await merchant(req), Q(req).period ?? 'week', Q(req).as_of));
+app.get('/merchant/settings', async (req) => getSettings(await merchant(req)));
+app.patch('/merchant/settings', async (req) => patchSettings(await merchant(req), B(req)));
 app.get('/merchant/partners', async (req) => partners(await merchant(req), Number(Q(req).limit) || 25));
 app.get('/merchant/partners/:id', async (req) => partnerDetail(await merchant(req), P(req).id));
 app.post('/merchant/partners/:id/pause', async (req) => setPartner(await merchant(req), P(req).id, { paused: true }));

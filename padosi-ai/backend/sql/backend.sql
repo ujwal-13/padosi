@@ -116,3 +116,33 @@ CREATE OR REPLACE VIEW v_passes AS
   SELECT pass_id, session_id, source_txn_id, from_merchant_id, to_merchant_id, customer_id, issued_at, expires_at,
          perk_id, perk_text, status, redeemed_at, redeemed_amount_inr, fee_inr, redeemed_txn_id, pass_code, qr_payload, true
   FROM live_passes;
+
+-- v1.4 merchant dashboard ---------------------------------------------------------------
+-- Stored revenue forecasts (one row per computation; reused while < 10 min old).
+CREATE TABLE IF NOT EXISTS merchant_revenue_forecasts (
+  forecast_id bigserial PRIMARY KEY, merchant_id text NOT NULL, period text NOT NULL,
+  period_start date NOT NULL, generated_at timestamp NOT NULL, payload jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS mrf_lookup_idx ON merchant_revenue_forecasts (merchant_id, period, generated_at DESC);
+
+-- Owner settings that have no home in the seed tables (name/address/category/hours/perk live in merchants/merchant_hours/perks).
+CREATE TABLE IF NOT EXISTS merchant_settings (
+  merchant_id text PRIMARY KEY,
+  phone text, description text,
+  perk_active boolean NOT NULL DEFAULT true,
+  accept_referrals boolean NOT NULL DEFAULT true,
+  default_daily_limit int, max_walk_min int,
+  notify_daily_summary boolean NOT NULL DEFAULT true,
+  notify_new_referral boolean NOT NULL DEFAULT true,
+  payout_upi_id text, settlement_frequency text NOT NULL DEFAULT 'weekly',  -- SIMULATED placeholders
+  updated_at timestamp
+);
+-- perk_of honours perk_active=false (falls back to the category default)
+CREATE OR REPLACE FUNCTION perk_of(mid text) RETURNS TABLE (perk_id text, perk_text text) LANGUAGE sql STABLE AS $$
+  SELECT perk_id, perk_text FROM (
+    SELECT perk_id, perk_text, 0 AS o FROM perks WHERE merchant_id = mid
+      AND NOT EXISTS (SELECT 1 FROM merchant_settings s WHERE s.merchant_id = mid AND NOT s.perk_active)
+    UNION ALL
+    SELECT d.perk_id, d.perk_text, 1 FROM default_perks d JOIN merchants m ON m.category = d.category WHERE m.merchant_id = mid
+  ) x ORDER BY o, perk_id LIMIT 1
+$$;
