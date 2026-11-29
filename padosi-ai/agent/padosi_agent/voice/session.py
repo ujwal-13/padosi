@@ -63,6 +63,9 @@ class VoiceSession:
     cache: dict = field(default_factory=dict)  # tool results, (key) -> (t, value)
     turns: int = 0
     lang: str | None = None
+    # wake word: the question said right after "Paytm" (transcribed from the phone's upload); the call's opening
+    # line answers it instead of a greeting
+    first_q: asyncio.Future | None = None
 
 
 _SESSIONS: dict[str, VoiceSession] = {}

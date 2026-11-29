@@ -94,6 +94,13 @@ Open point to check once keys exist: whether Dograh passes Sarvam's detected lan
 the reply script is fixed by our brain (it answers in the customer's language) and we pick bulbul's language per
 session from the app's language (Hindi default), or switch TTS to ElevenLabs for fully automatic switching.
 
+**Automatic fallback when Sarvam runs out of credits** (`agent/padosi_agent/voice/provider.py`): before each Dograh
+call, `ensure_provider()` sends Sarvam a 2-character TTS probe at most once per 5 min (capped at 1.5 s; a timeout keeps
+the current provider). A 402/403/429 or a credits/quota error switches Dograh to ElevenLabs (`scribe_v2_realtime` auto +
+`eleven_flash_v2_5`, voice Sarah) via `dograh_setup.apply_provider()`; a later good probe switches back. Log line:
+`voice.provider switched sarvam->elevenlabs reason=...`. Pin with `VOICE_PROVIDER_FORCE=sarvam|elevenlabs`; switch by
+hand with `python voice/dograh_setup.py sarvam|elevenlabs`.
+
 ## 6. What each third party receives
 | Party | Receives | Does not receive |
 |---|---|---|

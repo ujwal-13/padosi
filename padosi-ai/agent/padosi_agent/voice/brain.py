@@ -17,7 +17,7 @@ from . import session as vs
 from . import tools
 from .env import voice_env
 from .redact import redact
-from .speech import AMT_TOKEN, LANG_NAMES, detect_lang, render_amounts, say_amount
+from .speech import AMT_TOKEN, LANG_NAMES, detect_lang, normalize_transcript, render_amounts, reply_lang, say_amount
 
 log = logging.getLogger("padosi.voice")
 LOG_TEXT = voice_env("VOICE_LOG_TEXT", "1") not in ("0", "false", "no")
@@ -157,8 +157,77 @@ async def fallback_answer(s: vs.VoiceSession, text: str, lang: str) -> str:
 
 
 # ---------------------------------------------------------------- the turn
-async def answer(s: vs.VoiceSession, history: list[dict]) -> dict:
-    """history: OpenAI-style messages (user/assistant) as Dograh sends them; user text is RAW here."""
+_SENT_END = re.compile(r"[.!?।]+[\"')]*(?:\s|$)")
+
+
+def _check_piece(piece: str, known: set[float]) -> None:
+    bad = [m for m in AMT_TOKEN.findall(piece) if round(float(m.replace(",", "")), 2) not in known]
+    raw_digits = [d for d in re.findall(r"₹\s?([\d,]{3,})", piece) if round(float(d.replace(",", "")), 2) not in known]
+    bare = [d for d in re.findall(r"(?<![\w:.,])(\d[\d,]*)(?![\w>])", AMT_TOKEN.sub(" ", piece))
+            if int(d.replace(",", "")) >= 10 and round(float(d.replace(",", "")), 2) not in known]
+    if bad or raw_digits or bare:
+        raise ValueError(f"guard: numbers not in data {bad + raw_digits + bare}")
+
+
+def _cut_at_sentence(buf: str) -> int | None:
+    """Index just after the first sentence end that is not inside an <<amt:...>> token."""
+    for m in _SENT_END.finditer(buf):
+        if m.end() == len(buf) and not buf[m.end() - 1].isspace():
+            continue  # "3." might be the start of a decimal; wait for the next delta
+        head = buf[:m.end()]
+        if head.count("<<") > head.count(">>"):
+            continue
+        return m.end()
+    return None
+
+
+def _speakable(piece: str, known: set[float], lang: str) -> str:
+    piece = _clean(piece)
+    if not piece:
+        return ""
+    _check_piece(piece, known)
+    piece = render_amounts(piece, lang)
+    if "<<" in piece or ">>" in piece:
+        raise ValueError("guard: unrendered token")
+    return piece
+
+
+def _stream_iter(msgs: list[dict], timeout: float):
+    """Run the blocking streaming LLM call in a thread; yield text deltas through an asyncio queue."""
+    loop = asyncio.get_running_loop()
+    q: asyncio.Queue = asyncio.Queue()
+    done = object()
+
+    def work():
+        try:
+            for ch in llm.chat(msgs, max_tokens=400, timeout=timeout, stream=True):
+                if ch.choices and ch.choices[0].delta and ch.choices[0].delta.content:
+                    loop.call_soon_threadsafe(q.put_nowait, ch.choices[0].delta.content)
+        except Exception as e:  # noqa: BLE001
+            loop.call_soon_threadsafe(q.put_nowait, e)
+        loop.call_soon_threadsafe(q.put_nowait, done)
+
+    loop.run_in_executor(None, work)
+
+    async def gen():
+        while True:
+            x = await q.get()
+            if x is done:
+                return
+            if isinstance(x, Exception):
+                raise x
+            yield x
+    return gen()
+
+
+_FILLER = {"en": "Let me check.", "hi": "एक सेकंड, देखती हूँ।", "hinglish": "Ek second, dekhti hoon."}
+
+
+async def answer_stream(s: vs.VoiceSession, history: list[dict], meta: dict | None = None):
+    """One voice turn, streamed: yields speakable sentences as soon as each is complete and checked.
+    Tool calls run first; the final wording streams token by token. Every sentence passes the number guard before
+    it is spoken; if one fails we stop there (or say the deterministic answer if nothing was said yet)."""
+    meta = meta if meta is not None else {}
     t0 = time.perf_counter()
     s.turns += 1
     vs.publish(s, "thinking", {"turn": s.turns})
@@ -175,6 +244,9 @@ async def answer(s: vs.VoiceSession, history: list[dict]) -> dict:
         if role not in ("user", "assistant") or not content:
             continue
         if role == "user":
+            content = normalize_transcript(content)
+            if not content:
+                continue
             r = redact(content, allow=allow)  # <-- PII leaves here; nothing below sees the raw text
             for k, v in r.counts.items():
                 pii[k] = pii.get(k, 0) + v
@@ -183,17 +255,32 @@ async def answer(s: vs.VoiceSession, history: list[dict]) -> dict:
         else:
             convo.append({"role": "assistant", "content": content})
 
-    lang = detect_lang(last_user_raw) if last_user_raw else (s.lang or "en")
+    lang = reply_lang(last_user_raw) if last_user_raw else (s.lang or "en")
     s.lang = lang
     user_red = last_red.text if last_red else ""
     last_user_raw = ""  # drop the raw text as early as possible
     vs.publish(s, "user", {"text": user_red, "lang": lang, "pii": last_red.counts if last_red else {}})
+    meta.update(lang=lang, pii=pii, redacted=user_red, tools=[])
 
-    if not convo:  # Dograh asked for a greeting
+    if not convo and s.first_q is not None:  # opening line after the wake word: answer the question said with it
+        try:
+            q = await asyncio.wait_for(asyncio.shield(s.first_q), timeout=8)
+        except Exception:  # noqa: BLE001
+            q = ""
+        s.first_q = None
+        q = normalize_transcript(q or "")
+        if q:
+            s.turns -= 1
+            async for piece in answer_stream(s, [{"role": "user", "content": q}], meta):
+                yield piece
+            return
+    if not convo or convo[-1]["role"] != "user":  # Dograh asked for a greeting
         greet = {"hi": "नमस्ते! मैं पडोसी हूँ। अपने खर्च या पेमेंट के बारे में कुछ भी पूछिए।",
                  "en": "Hi! I'm Padosi. Ask me anything about your spending or payments."}.get(lang, "Hi! I'm Padosi. Ask me about your spending.")
         vs.publish(s, "reply", {"text": greet, "lang": lang})
-        return {"text": greet, "lang": lang, "mode": "greeting"}
+        meta.update(text=greet, mode="greeting")
+        yield greet
+        return
 
     now = dt.datetime.now(IST)
     sys_prompt = SYSTEM.format(today=now.strftime("%Y-%m-%d"), weekday=now.strftime("%A"), now=now.strftime("%H:%M"),
@@ -201,57 +288,93 @@ async def answer(s: vs.VoiceSession, history: list[dict]) -> dict:
     msgs = [{"role": "system", "content": sys_prompt}] + convo
     known: set[float] = set()  # ONLY this turn's tool results count for the number guard
     used_tools: list[str] = []
-    mode, reply, llm_ms = "llm", "", 0.0
+    mode, said, llm_ms, first_ms = "llm", [], 0.0, None
+    # speak at once while the tools run, so the customer hears something in well under a second
+    filler = _FILLER.get(lang, _FILLER["en"])
+    first_ms = (time.perf_counter() - t0) * 1000
+    yield filler
     try:
         deadline = time.perf_counter() + LLM_TIMEOUT
-        for rnd in range(MAX_TOOL_ROUNDS + 1):
+        final_text = None
+        for rnd in range(MAX_TOOL_ROUNDS):
             left = deadline - time.perf_counter()
             if left < 1:
                 raise TimeoutError("voice llm budget")
             t1 = time.perf_counter()
-            resp = await asyncio.to_thread(llm.chat, msgs, tools=tools.SCHEMAS if rnd < MAX_TOOL_ROUNDS else None,
-                                           tool_choice=("required" if rnd == 0 else "auto") if rnd < MAX_TOOL_ROUNDS else None, max_tokens=400, timeout=left)
+            resp = await asyncio.to_thread(llm.chat, msgs, tools=tools.SCHEMAS,
+                                           tool_choice="required" if rnd == 0 else "auto", max_tokens=400, timeout=left)
             llm_ms += (time.perf_counter() - t1) * 1000
             msg = resp.choices[0].message
             calls = getattr(msg, "tool_calls", None) or []
             if not calls:
-                reply = _clean(msg.content or "")
+                final_text = msg.content or ""
                 break
             msgs.append({"role": "assistant", "content": msg.content or "",
                          "tool_calls": [{"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments}} for c in calls]})
+            jobs = []
             for c in calls:
                 try:
                     args = json.loads(c.function.arguments or "{}")
                 except ValueError:
                     args = {}
                 vs.publish(s, "tool", {"name": c.function.name})
-                out = await tools.call(s.customer_id, c.function.name, args)
+                jobs.append(tools.call(s.customer_id, c.function.name, args))
+            for c, out in zip(calls, await asyncio.gather(*jobs)):  # tools run in parallel
                 used_tools.append(c.function.name)
                 _numbers(out, known)
                 msgs.append({"role": "tool", "tool_call_id": c.id, "content": json.dumps(out, ensure_ascii=False)})
-        if not reply:
-            raise ValueError("empty reply")
-        bad = [m for m in AMT_TOKEN.findall(reply) if round(float(m.replace(",", "")), 2) not in known]
-        raw_digits = [d for d in re.findall(r"₹\s?([\d,]{3,})", reply) if round(float(d.replace(",", "")), 2) not in known]
-        bare = [d for d in re.findall(r"(?<![\w:.,])(\d[\d,]*)(?![\w>])", AMT_TOKEN.sub(" ", reply))
-                if int(d.replace(",", "")) >= 10 and round(float(d.replace(",", "")), 2) not in known]
-        if bad or raw_digits or bare:
-            raise ValueError(f"guard: numbers not in data {bad + raw_digits + bare}")
-        reply = render_amounts(reply, lang)
-        if "<<" in reply or ">>" in reply:
-            raise ValueError("guard: unrendered token")
-    except Exception as e:  # noqa: BLE001 - any LLM problem -> deterministic answer, the call never breaks
-        mode = "fallback"
-        log.warning("voice.llm_fallback %s: %s", type(e).__name__, str(e)[:160])
-        try:
-            reply = await fallback_answer(s, user_red, lang)
-        except Exception:  # noqa: BLE001
-            reply = _T.get(lang, _T["en"])["sorry"]
 
+        async def deltas():
+            if final_text is not None:
+                yield final_text + " "
+                return
+            async for d in _stream_iter(msgs, max(1.0, deadline - time.perf_counter())):
+                yield d
+
+        buf = ""
+        async for d in deltas():
+            buf += d
+            while (cut := _cut_at_sentence(buf)) is not None:
+                sent, buf = buf[:cut], buf[cut:]
+                out = _speakable(sent, known, lang)
+                if out:
+                    first_ms = first_ms or (time.perf_counter() - t0) * 1000
+                    said.append(out)
+                    yield out
+        out = _speakable(buf, known, lang)
+        if out:
+            first_ms = first_ms or (time.perf_counter() - t0) * 1000
+            said.append(out)
+            yield out
+        if not said:
+            raise ValueError("empty reply")
+    except Exception as e:  # noqa: BLE001 - any LLM problem -> deterministic answer, the call never breaks
+        log.warning("voice.llm_fallback %s: %s", type(e).__name__, str(e)[:160])
+        if not said:
+            mode = "fallback"
+            try:
+                fb = await fallback_answer(s, user_red, lang)
+            except Exception:  # noqa: BLE001
+                fb = _T.get(lang, _T["en"])["sorry"]
+            first_ms = (time.perf_counter() - t0) * 1000
+            said.append(fb)
+            yield fb
+        else:
+            mode = "llm_cut"
+
+    reply = " ".join(said)
     total_ms = (time.perf_counter() - t0) * 1000
-    log.info("voice.turn sid=%s turn=%d lang=%s pii=%s redacted=%r tools=%s mode=%s llm_ms=%.0f total_ms=%.0f reply=%r",
-             s.session_id, s.turns, lang, pii, user_red if LOG_TEXT else "<off>", used_tools, mode, llm_ms, total_ms,
-             reply if LOG_TEXT else "<off>")
+    log.info("voice.turn sid=%s turn=%d lang=%s pii=%s redacted=%r tools=%s mode=%s llm_ms=%.0f first_ms=%.0f total_ms=%.0f reply=%r",
+             s.session_id, s.turns, lang, pii, user_red if LOG_TEXT else "<off>", used_tools, mode, llm_ms,
+             first_ms or total_ms, total_ms, reply if LOG_TEXT else "<off>")
     vs.publish(s, "reply", {"text": reply, "lang": lang, "mode": mode})
-    return {"text": reply, "lang": lang, "mode": mode, "tools": used_tools, "pii": pii, "redacted": user_red,
-            "llm_ms": round(llm_ms), "total_ms": round(total_ms)}
+    meta.update(text=reply, mode=mode, tools=used_tools, llm_ms=round(llm_ms), first_ms=round(first_ms or total_ms),
+                total_ms=round(total_ms))
+
+
+async def answer(s: vs.VoiceSession, history: list[dict]) -> dict:
+    """Non-streamed turn (demo mode, tests): the same streamed turn, collected."""
+    meta: dict = {}
+    async for _ in answer_stream(s, history, meta):
+        pass
+    return meta

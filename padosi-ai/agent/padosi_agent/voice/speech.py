@@ -22,6 +22,36 @@ _HINGLISH = re.compile(r"\b(kitna|kitne|kya|kyaa|maine|mera|meri|mere|hai|hain|k
                        r"aaj|kal|dikhao|batao|bata|paise|rupaye|kaha|kahan|kaun|wala|wali|pe|ko|tha|thi|hua|kiya)\b", re.I)
 
 
+# Sarvam's auto language-ID sometimes writes Hindi speech in Gujarati/Bengali/Gurmukhi/Odia script. Those Unicode
+# blocks follow the Devanagari layout (same offsets), so a block shift turns it back into readable Hindi.
+_SHIFT_BLOCKS = [(0x0980, 0x09FF), (0x0A00, 0x0A7F), (0x0A80, 0x0AFF), (0x0B00, 0x0B7F)]
+_WAKE = re.compile(r"^\s*(?:(?:hey|hi|ok|हे|है)\s*[,.]?\s*)?(?:pay\s*tm|paytm|pay\s*t\.?\s*m\.?|पेटीएम|पेटिएम|पे टी एम)\s*[,.!?।]*\s*", re.I)
+
+
+def normalize_transcript(text: str) -> str:
+    """Script fix-up + drop a leading wake word ("Paytm, ..." / "Hey Paytm ...")."""
+    out = []
+    for ch in text or "":
+        o = ord(ch)
+        for a, b in _SHIFT_BLOCKS:
+            if a <= o <= b:
+                ch = chr(0x0900 + (o - a))
+                break
+        out.append(ch)
+    return _WAKE.sub("", "".join(out)).strip()
+
+
+ALLOWED_LANGS = ("en", "hi", "hinglish")
+
+
+def reply_lang(text: str) -> str:
+    """The language we answer in: English, Hindi or Hinglish only (the phone's STT can mislabel Hindi)."""
+    lang = detect_lang(text)
+    if lang in ALLOWED_LANGS:
+        return lang
+    return "en" if lang == "en" else "hi"
+
+
 def detect_lang(text: str) -> str:
     counts: dict[str, int] = {}
     for ch in text:

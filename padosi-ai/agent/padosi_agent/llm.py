@@ -24,11 +24,13 @@ def client() -> OpenAI:
 
 
 def chat(messages: list[dict], tools: list[dict] | None = None, tool_choice: str | None = None,
-         json_mode: bool = False, max_tokens: int | None = None, timeout: float | None = None):
+         json_mode: bool = False, max_tokens: int | None = None, timeout: float | None = None, stream: bool = False):
     kw: dict = dict(model=config.LLM_MODEL, messages=messages, temperature=config.LLM_TEMPERATURE,
                     max_tokens=max_tokens or config.LLM_MAX_TOKENS)
     if timeout:
         kw["timeout"] = timeout
+    if stream:
+        kw["stream"] = True
     # optional "think less" knobs for reasoning models (all off by default -> plain OpenAI-compatible request)
     if config.LLM_REASONING_EFFORT:
         kw["reasoning_effort"] = config.LLM_REASONING_EFFORT

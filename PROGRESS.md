@@ -253,6 +253,18 @@ _Last updated: 2026-11-29 13:50 IST (padosi-merchant-web)_
   - Curl used for each check: `curl -H "X-Merchant-Id: M90001" http://localhost:3000/merchant/recommendation` and `.../merchant/partners/M90002` (or `/merchant/partners`).
 - **Unverified:** a real phone browser. The dashboard doesn't auto-refresh, so a reset by another session only shows after a reload or the next action.
 
+## padosi-voice — Customer voice agent (`padosi-ai/voice/`, `agent/padosi_agent/voice/`, `app/lib/features/voice/`)
+_Last updated: 2026-11-29 16:45 IST (session padosi-voice, continuation)_
+- **Stack:** Dograh (local docker, VAD + turn-taking + barge-in) → Sarvam STT `saaras:v3` auto-language / TTS `bulbul:v3` (ElevenLabs automatic fallback) → our agent `/voice/v1/chat/completions` (dev instance **:8022**) → tools over backend `/me/spend`, `/me/payments`, `/me/passes`, next stop. customer_id comes from the signed voice token (app login), never from speech.
+- ✅ **Live call on the phone (16:12):** WebRTC to Dograh over adb reverse (8022, 8000, 3478 TURN). Real speech "how much I spent in last week?" → `get_spend_summary(last_week)` → spoken "four thousand seven hundred and ninety-three rupees … 14 payments" = backend `/me/spend?period=last_week` 4793 / 14.
+- ✅ **Language fix (16:20):** Sarvam auto-ID wrote the user's Hindi in Gujarati script, so replies came in Gujarati/English. Now: Gujarati/Bengali/Gurmukhi/Odia script → Devanagari, replies only in English / Hindi / Hinglish, STT `saaras:v3`. Test: Gujarati-script input → `hi`, answer in Hindi.
+- ✅ **Streaming (16:28):** sentences stream to TTS as soon as each passes the number guard, plus an instant acknowledgement while tools run. First audio text 3.9 s → **0.5 s** (`first_ms=498` in agent log); full answer ~3 s.
+- ✅ **ElevenLabs fallback:** `provider.py` checks Sarvam credits (≤ every 5 min, background); on 402/403/429/quota it switches Dograh to ElevenLabs (scribe_v2_realtime + eleven_flash_v2_5). CLI switch tested both ways; ended on Sarvam.
+- ✅ **Wake-word question, agent side (16:40):** `POST /voice/session {wake:true}` + `/utterance` (WAV said after "Paytm") → STT → the call's first line answers it. Test: "पेटीएम, मैंने इस हफ्ते कितना खर्च किया?" → Hindi answer ₹3,698 / 14 payments; English the same.
+- 🟡 Voice screen: new multicolour glow (rises with voice, beam sweeps while thinking, calm while speaking), full-screen above the nav bar, auto-close after 9 s silence. Built, not yet seen on the phone.
+- 🟡 Wake word "Paytm" on the phone: Vosk (offline, Apache-2.0) native Kotlin, in progress. Test set: 84 Sarvam TTS clips, 6 voices, look-alikes. See `voice/WAKEWORD.md`.
+- **Next:** phone run hands-free in Hindi + English, then commit.
+
 ## padosi-dashboard — HTML prototype (`padosi-ai/dashboard/`)
 _Last updated: 2026-11-29 12:30 IST (written by coordinator)_
 - **Status:** ⛔ stopped by the user partway through. `padosi-dashboard.html` exists (60 KB) but hasn't been verified or published.
