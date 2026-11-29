@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:padosi_app/features/history/payment_history_screen.dart';
 import 'package:padosi_app/features/voice/wake_host.dart';
 import 'package:padosi_app/app/deep_link.dart';
 import 'package:padosi_app/features/account/account_screen.dart';
@@ -52,6 +53,7 @@ final appRouter = GoRouter(
       ],
     ),
     GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
+    GoRoute(path: '/history', builder: (_, _) => const PaymentHistoryScreen()),
   ],
 );
 

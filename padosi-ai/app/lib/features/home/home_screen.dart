@@ -140,6 +140,36 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: Gap.m),
+
+          // Payment history entry.
+          Card(
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(color: cs.outlineVariant),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: 4),
+              leading: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.receipt_long_outlined, color: cs.primary),
+              ),
+              title: Text('Payment history', style: t.titleMedium),
+              subtitle: Text(
+                'All your payments and what you spent',
+                style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              trailing: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+              onTap: () => context.push('/history'),
+            ),
+          ),
           const SizedBox(height: Gap.l),
 
           if (ready.isNotEmpty) ...[
