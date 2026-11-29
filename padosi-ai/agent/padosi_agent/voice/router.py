@@ -61,7 +61,7 @@ async def create_session(request: Request, x_customer_id: str | None = Header(No
     if not body.get("demo"):
         try:
             asyncio.create_task(provider.ensure_provider())  # Sarvam out of credits -> ElevenLabs (checked in the background)
-            conn = await dograh.start_web_call(token, s.session_id)
+            conn = await dograh.start_web_call(token, s.session_id, request.url.hostname)
         except Exception as e:  # noqa: BLE001 - the app falls back to demo mode
             log.warning("dograh start failed: %s %s", type(e).__name__, str(e)[:200])
             conn = {"error": f"{type(e).__name__}: {str(e)[:160]}"}

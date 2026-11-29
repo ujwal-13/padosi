@@ -123,7 +123,11 @@ async def call(cid: str, name: str, args: dict) -> dict:
         return {"error": f"unknown_tool {name}"}
     t0 = time.perf_counter()
     try:
-        out = await fn(cid, **{k: v for k, v in (args or {}).items() if v is not None})
+        try:
+            out = await fn(cid, **{k: v for k, v in (args or {}).items() if v is not None})
+        except httpx.TransportError:  # backend restarting: one quick retry before giving up
+            await asyncio.sleep(0.8)
+            out = await fn(cid, **{k: v for k, v in (args or {}).items() if v is not None})
     except TypeError as e:
         out = {"error": f"bad_arguments: {e}"}
     except Exception as e:  # noqa: BLE001
