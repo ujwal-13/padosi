@@ -6,6 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:padosi_app/core/theme.dart';
 import 'package:padosi_app/features/account/settings_sheet.dart';
 import 'package:padosi_app/features/auth/session.dart';
+import 'package:padosi_app/features/voice/wake_word.dart';
 import 'package:padosi_app/shared/widgets/padosi_logo.dart';
 import 'package:padosi_app/state/providers.dart';
 
@@ -19,6 +20,12 @@ class AccountScreen extends ConsumerStatefulWidget {
 class _AccountScreenState extends ConsumerState<AccountScreen> {
   bool _notifyExpiry = true;
   bool _notifyPerks = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WakeWord.instance.loadSetting();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +172,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   ref.read(settingsProvider.notifier).setThemeMode(v.first),
             ),
             const SizedBox(height: Gap.s),
+          ]),
+          section('Voice', [
+            ValueListenableBuilder<bool>(
+              valueListenable: WakeWord.instance.enabled,
+              builder: (context, on, _) => toggle(
+                'Wake word "Paytm"',
+                'Say Paytm to ask Padosi hands-free. Listens only while the '
+                    'app is open; nothing leaves the phone until you say it.',
+                on,
+                WakeWord.instance.setEnabled,
+              ),
+            ),
           ]),
           section('Notifications', [
             toggle(

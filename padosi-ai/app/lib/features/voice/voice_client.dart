@@ -28,6 +28,12 @@ String voiceAgentUrl(String backendBaseUrl) {
   if (override.isNotEmpty) return override;
   const port = String.fromEnvironment('PADOSI_VOICE_PORT', defaultValue: '8022');
   final u = Uri.parse(backendBaseUrl);
+  final isLocal = u.host == 'localhost' || RegExp(r'^[\d.]+$').hasMatch(u.host);
+  if (!isLocal) {
+    // hosted backend (Cloudflare tunnel, works without USB): the voice agent has its own hostname there
+    const hosted = String.fromEnvironment('PADOSI_VOICE_HOSTED', defaultValue: 'https://voice-hackathon.nodestack.dpdns.org');
+    return hosted;
+  }
   return u.replace(port: int.parse(port), path: '').toString().replaceAll(RegExp(r'/+$'), '');
 }
 
@@ -57,12 +63,14 @@ class VoiceClient {
   double micLevel = 0;
   double agentLevel = 0;
 
-  Future<void> start({bool forceDemo = false}) async {
+  /// [wakeUtterance]: opened by the wake word; completes with the WAV of what was said after "Paytm" (recorded on
+  /// the phone only after the wake word fired). The agent transcribes it and the call's first line answers it.
+  Future<void> start({bool forceDemo = false, Future<Uint8List?>? wakeUtterance}) async {
     final r = await http
         .post(
           Uri.parse('$agentUrl/voice/session'),
           headers: {'X-Customer-Id': customerId, 'content-type': 'application/json'},
-          body: jsonEncode({'demo': forceDemo}),
+          body: jsonEncode({'demo': forceDemo, 'wake': wakeUtterance != null}),
         )
         .timeout(const Duration(seconds: 12));
     if (r.statusCode != 200) throw Exception('voice session ${r.statusCode}');
@@ -71,6 +79,15 @@ class VoiceClient {
     token = j['token'] as String;
     dograh = j['dograh'] as Map<String, dynamic>?;
     unawaited(_listen());
+    if (wakeUtterance != null) {
+      // the mic is still with the wake-word recorder until the sentence ends; WebRTC takes it after that
+      final wav = await wakeUtterance.timeout(const Duration(seconds: 10), onTimeout: () => null);
+      unawaited(http
+          .post(Uri.parse('$agentUrl/voice/session/$sessionId/utterance?token=$token'),
+              headers: {'content-type': 'audio/wav'}, body: wav ?? Uint8List(0))
+          .timeout(const Duration(seconds: 15))
+          .then((_) {}, onError: (_) {}));
+    }
     if (!demo) {
       try {
         await _connectDograh();
@@ -82,7 +99,17 @@ class VoiceClient {
     }
   }
 
+  bool _closing = false;
+
+  /// Event stream; reconnects by itself if the connection drops mid-call.
   Future<void> _listen() async {
+    while (!_closing) {
+      await _listenOnce();
+      if (!_closing) await Future<void>.delayed(const Duration(seconds: 1));
+    }
+  }
+
+  Future<void> _listenOnce() async {
     final c = http.Client();
     _sse = c;
     try {
@@ -237,6 +264,7 @@ class VoiceClient {
 
   // ------------------------------------------------------------ hang up: forget everything
   Future<void> close() async {
+    _closing = true;
     _statsTimer?.cancel();
     try {
       await _ws?.close();

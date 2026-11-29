@@ -14,18 +14,20 @@ import 'package:padosi_app/state/providers.dart';
 const _bg = Color(0xFF111214);
 const _pillBg = Color(0x14FFFFFF);
 
-Future<void> openVoice(BuildContext context) => Navigator.of(context).push(
+Future<void> openVoice(BuildContext context, {Future<Uint8List?>? wakeUtterance}) =>
+    Navigator.of(context, rootNavigator: true).push(
   PageRouteBuilder<void>(
     opaque: true,
     transitionDuration: const Duration(milliseconds: 320),
-    pageBuilder: (_, _, _) => const VoiceScreen(),
+    pageBuilder: (_, _, _) => VoiceScreen(wakeUtterance: wakeUtterance),
     transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
   ),
 );
 
 class VoiceScreen extends ConsumerStatefulWidget {
-  const VoiceScreen({super.key, this.forceDemo = false});
+  const VoiceScreen({super.key, this.forceDemo = false, this.wakeUtterance});
   final bool forceDemo;
+  final Future<Uint8List?>? wakeUtterance;
 
   @override
   ConsumerState<VoiceScreen> createState() => _VoiceScreenState();
@@ -44,6 +46,17 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   final _clock = Stopwatch()..start();
   double _fakeUntil = 0; // demo: simulated mic/TTS level until this clock time (s)
   Timer? _speakTimer;
+  Timer? _idleTimer;
+  static const _idleClose = Duration(seconds: 9);
+
+  /// Hands-free: if nobody speaks for 9 s after the agent is done, hang up (the call's data is purged).
+  void _armIdle() {
+    _idleTimer?.cancel();
+    if (_client?.demo ?? true) return;
+    _idleTimer = Timer(_idleClose, () {
+      if (mounted && (_phase == VoicePhase.listening || _phase == VoicePhase.idle)) _close();
+    });
+  }
   final _input = TextEditingController();
 
   @override
@@ -60,7 +73,17 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     _client = c;
     _sub = c.events.listen(_onEvent);
     try {
-      await c.start(forceDemo: widget.forceDemo);
+      // the agent can be briefly unreachable (restart, USB hiccup): retry before showing an error
+      for (var attempt = 1; ; attempt++) {
+        try {
+          await c.start(forceDemo: widget.forceDemo, wakeUtterance: widget.wakeUtterance);
+          break;
+        } catch (e) {
+          if (attempt >= 4 || !mounted) rethrow;
+          if (mounted) setState(() => _status = 'Reconnecting…');
+          await Future<void>.delayed(Duration(milliseconds: 800 * attempt));
+        }
+      }
       if (!mounted) return;
       setState(() {
         _phase = VoicePhase.idle;
@@ -84,7 +107,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           _phase = VoicePhase.listening;
           _status = null;
         });
+        _armIdle();
       case 'thinking':
+        _idleTimer?.cancel();
         setState(() => _phase = VoicePhase.thinking);
       case 'user':
         setState(() {
@@ -119,6 +144,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     _speakTimer = Timer(Duration(milliseconds: (secs * 1000).round() + 400), () {
       if (mounted && _phase == VoicePhase.speaking) {
         setState(() => _phase = (_client?.demo ?? true) ? VoicePhase.idle : VoicePhase.listening);
+        _armIdle();
       }
     });
   }
@@ -165,7 +191,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     switch (_phase) {
       case VoicePhase.listening:
         if (demo) return t < _fakeUntil ? VoiceClient.fakeSpeech(t) : 0;
-        return c!.micLevel;
+        if (c!.micLevel > 0.06 && (_idleTimer?.isActive ?? false)) _armIdle(); // still talking: keep the call open
+        return c.micLevel;
       case VoicePhase.speaking:
         if (demo) return t < _fakeUntil ? VoiceClient.fakeSpeech(t * 0.8 + 3) * 0.8 : 0;
         return c!.agentLevel;
@@ -176,6 +203,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
 
   Future<void> _close() async {
     _speakTimer?.cancel();
+    _idleTimer?.cancel();
     await _sub?.cancel();
     unawaited(_client?.close());
     if (mounted) Navigator.of(context).pop();
@@ -184,6 +212,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   @override
   void dispose() {
     _speakTimer?.cancel();
+    _idleTimer?.cancel();
     _sub?.cancel();
     _client?.close();
     _input.dispose();
@@ -210,6 +239,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
             child: VoiceGlow(
               level: _level,
               processing: _phase == VoicePhase.thinking,
+              calm: _phase == VoicePhase.speaking,
               active: _phase != VoicePhase.connecting && _phase != VoicePhase.ended && _phase != VoicePhase.error,
             ),
           ),

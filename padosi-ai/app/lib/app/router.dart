@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:padosi_app/features/voice/wake_host.dart';
 import 'package:padosi_app/app/deep_link.dart';
 import 'package:padosi_app/features/account/account_screen.dart';
 import 'package:padosi_app/features/auth/login_screen.dart';
@@ -31,7 +32,7 @@ final appRouter = GoRouter(
       pageBuilder: (_, s) => _fade(s, const RegisterScreen()),
     ),
     StatefulShellRoute.indexedStack(
-      pageBuilder: (_, s, shell) => _fade(s, HomeShell(shell: shell)),
+      pageBuilder: (_, s, shell) => _fade(s, WakeWordHost(child: HomeShell(shell: shell))),
       branches: [
         StatefulShellBranch(
           routes: [
