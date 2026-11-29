@@ -251,6 +251,10 @@ class _CustomerFlowState extends ConsumerState<CustomerFlow> {
         _notice = null;
         _phase = _Phase.paid;
       });
+      // No "Next stop?" page: the agent picks the next stop right away from this customer's own payment habits
+      // (e.g. after a restaurant they usually go for coffee). Chips to change it stay on the results.
+      _category = null;
+      _ask();
     } catch (e) {
       _fail(e, () => _pay(amount));
     }
@@ -569,7 +573,9 @@ class _CustomerFlowState extends ConsumerState<CustomerFlow> {
                 ),
           child: ThinkingPanel(
             title: _category == null
-                ? 'Finding your next stop'
+                ? (_payment == null
+                      ? 'Finding your next stop'
+                      : 'Paid ${rs(_payment!.amount)} ✓ · finding your next stop')
                 : 'Finding a ${_category!} stop',
             stage: '${_stage.label}…',
             step: _stageIndex,
@@ -751,39 +757,19 @@ class _PaidView extends StatelessWidget {
           ),
           const SizedBox(height: Gap.m),
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (final c in chips) ...[
-                Expanded(
-                  child: c.isSkip
-                      ? OutlinedButton(
-                          onPressed: () => onChip(c),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(64, 72),
-                          ),
-                          child: Text(c.label),
-                        )
-                      : FilledButton.tonal(
-                          onPressed: () => onChip(c),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(64, 72),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 10,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(categoryIcon(c.category), size: 24),
-                              const SizedBox(height: 4),
-                              FittedBox(child: Text(c.label)),
-                            ],
-                          ),
-                        ),
-                ),
-                if (c != chips.last) const SizedBox(width: Gap.s),
-              ],
+              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: Gap.s),
+              Text('Picking your next stop…', style: t.titleMedium),
             ],
+          ),
+          const SizedBox(height: Gap.s),
+          Center(
+            child: TextButton(
+              onPressed: () => onChip(const CategoryChip('skip', 'Skip')),
+              child: const Text('Skip'),
+            ),
           ),
           const SizedBox(height: Gap.m),
         ],

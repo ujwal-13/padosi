@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:padosi_app/core/theme.dart';
 import 'package:padosi_app/features/auth/session.dart';
+import 'package:padosi_app/features/history/savings_card.dart';
 import 'package:padosi_app/features/passes/passes_screen.dart';
 import 'package:padosi_app/features/voice/voice_screen.dart';
 import 'package:padosi_app/shared/widgets/padosi_logo.dart';
@@ -30,7 +31,10 @@ class HomeScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(myPassesProvider.future),
+      onRefresh: () {
+        ref.invalidate(savingsProvider);
+        return ref.refresh(myPassesProvider.future);
+      },
       child: ListView(
         padding: const EdgeInsets.fromLTRB(Gap.m + 4, Gap.m, Gap.m + 4, 140),
         children: [
@@ -170,6 +174,8 @@ class HomeScreen extends ConsumerWidget {
               onTap: () => context.push('/history'),
             ),
           ),
+          const SizedBox(height: Gap.s),
+          const SavingsCard(),
           const SizedBox(height: Gap.l),
 
           if (ready.isNotEmpty) ...[
