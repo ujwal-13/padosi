@@ -305,6 +305,14 @@ _Last updated: 2026-11-29 16:50 IST (session padosi-voice, continuation)_
 - 🟡 On the phone, not yet seen by me: new glow, nav bar hidden, wake word firing, auto-close. Commits d557b1a, 6bdf9f5, 08919a5.
 - **Next:** user test: "Paytm, how much did I spend this week?" and "पेटीएम, मैंने इस हफ्ते कितना खर्च किया?" → expect ₹3,698 / 14 payments (backend `/me/spend?period=week` now).
 
+## merchant-revenue — Revenue & referrals page (`padosi-ai/merchant-web/src/app/revenue`, `src/components/revenue`, `src/lib/api/revenueApi.ts`)
+_Last updated: 2026-11-29 ~18:45 IST (session merchant-revenue-page)_
+- ✅ `/revenue` (week/month switch, `?m=` and `?period=` in the URL) with **live** backend v1.4 data: `/merchant/money`, `/merchant/forecast`, `/merchant/forecast/history?period_start=`, `/merchant/referrals/earnings`. Every block shows a Live / Sample badge; each endpoint falls back to deterministic sample data if it fails.
+- ✅ Numbers checked against the API for M90001 (Casserts), week: total ₹1,07,992 (= `actual_to_date.total_sales_inr`), referral sales ₹14,846 (44), commission earned +₹127.40 (14), paid −₹742.30, fees −₹220, Padosi net ₹14,011.10; expected ₹1,18,082 (₹1,16,803–₹1,19,361); referral earnings totals match `totals`. Month: total ₹5,20,859, expected ₹5,46,284.
+- ✅ Nav links Dashboard / Revenue / Settings (`NavLinks` in `Header.tsx`). Phone width 375 px: no horizontal scroll. `next build` passes.
+- Screenshots: `padosi-ai/merchant-web/evidence/revenue-week-desktop.jpg`, `revenue-month-phone.jpg`.
+- ⚠️ merchant-web is its own local git repo (ignored by the main repo, no remote): page committed there as `ff65f7d`; not pushed anywhere. `Header.tsx` is still uncommitted there (the whole `src/components/` is untracked, owned by the dashboard session).
+
 ## padosi-dashboard — HTML prototype (`padosi-ai/dashboard/`)
 _Last updated: 2026-11-29 12:30 IST (written by coordinator)_
 - **Status:** ⛔ stopped by the user partway through. `padosi-dashboard.html` exists (60 KB) but hasn't been verified or published.
